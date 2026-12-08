@@ -1,0 +1,42 @@
+# Bundle patch for dsh-mode-model-link.
+#
+# A profile is "an ordered stack of plugin-bundle patch layers"; this file is
+# the layer of this bundle. It inserts ONE idle Host plugin row, `mode-model-link`,
+# whose plugin registers the `/mode` command. Nothing here is client-side: the
+# Web GUI discovers `/mode` through `ctx.remote.commands.list()`.
+#
+# The two targets below are the pair this bundle ships as an EXAMPLE (the
+# author's provider). They are plain `{ provider, model, reasoningEffort? }`
+# selections: any provider registered in your profile works. Change them here,
+# or override the row from your own profile patch
+# (`$DSH_HOME/profiles/<profile>/cordis.patch.yml`):
+#
+#   - id: mode-model-link
+#     config:
+#       plan:
+#         provider: <your provider id>
+#         model: <your deep-reasoning model id>
+#         reasoningEffort: high
+#       build:
+#         provider: <your provider id>
+#         model: <your fast/cheap model id>
+#         reasoningEffort: low
+#
+# A wrong pair is reported by `/mode` (it validates the route before switching)
+# and never breaks the rest of DSH. Once mounted, `/mode pin` writes the pair
+# through `configEditor` and needs no restart.
+
+- insert:
+    - id: mode-model-link
+      name: 'dsh-mode-model-link'
+      config:
+        # Deep-thinking pair: plan mode.
+        plan:
+          provider: opencode-go
+          model: deepseek-v4-pro
+          reasoningEffort: high
+        # Fast / cheap pair: normal build mode.
+        build:
+          provider: opencode-go
+          model: deepseek-v4.1-flash
+          reasoningEffort: low

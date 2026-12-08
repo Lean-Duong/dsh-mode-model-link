@@ -1,0 +1,21 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      # Validates index.json with DSH's own parser. It does not require the index
+      # to pin HEAD, so ordinary commits stay green; `--verify` is a release gate.
+      - run: node scripts/build-index.mjs --check

@@ -1,0 +1,55 @@
+{
+  "name": "dsh-mode-model-link",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "DSH bundle: one /mode action flips plan/build mode and the matching model, and /mode pin retargets a mode without editing YAML.",
+  "license": "MIT",
+  "author": "Lucian Duong",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Lean-Duong/dsh-mode-model-link.git"
+  },
+  "homepage": "https://github.com/Lean-Duong/dsh-mode-model-link#readme",
+  "bugs": {
+    "url": "https://github.com/Lean-Duong/dsh-mode-model-link/issues"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-bundle",
+    "plan-mode",
+    "model",
+    "slash-command"
+  ],
+  "engines": {
+    "dsh": ">=0.2.2-rc.1 <0.3.0",
+    "node": ">=20"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md",
+    "README.vi.md",
+    "AGENTS.md",
+    "INSTALL.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "node test/mode.test.mjs",
+    "index": "node scripts/build-index.mjs",
+    "index:check": "node scripts/build-index.mjs --check",
+    "index:verify": "node scripts/build-index.mjs --verify"
+  },
+  "devDependencies": {
+    "@deepseek-ai/dsh-plugin-market-index": "0.2.1-alpha.4"
+  }
+}
