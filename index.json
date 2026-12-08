@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DSH bundles by Lucian Duong",
+    "vi": "DSH bundle của Lucian Duong"
+  },
+  "description": {
+    "en": "Small, self-contained DeepSeek Harness bundles that add one behavior each.",
+    "vi": "Các bundle DeepSeek Harness nhỏ, độc lập, mỗi bundle thêm một hành vi."
+  },
+  "plugins": [
+    {
+      "name": "dsh-mode-model-link",
+      "title": {
+        "en": "Mode + model link",
+        "vi": "Liên kết mode + model"
+      },
+      "description": {
+        "en": "One /mode action flips plan/build mode and the matching model, pairs them on every mode change, and /mode pin retargets a mode from the composer.",
+        "vi": "Một lệnh /mode đổi cả plan/build mode và model đi kèm, tự đồng bộ khi đổi mode từ bất kỳ đâu, và /mode pin đổi model mặc định ngay từ composer."
+      },
+      "author": "Lucian Duong",
+      "homepage": "https://github.com/Lean-Duong/dsh-mode-model-link#readme",
+      "repository": {
+        "url": "https://github.com/Lean-Duong/dsh-mode-model-link"
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "publishTimestamp": 1796758166,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/Lean-Duong/dsh-mode-model-link",
+            "commit": "b5e0a62a4909871d3a5214d4814401247bc0c7ed"
+          },
+          "engines": {
+            "dsh": ">=0.2.2-rc.1 <0.3.0"
+          }
+        }
+      ]
+    }
+  ]
+}
