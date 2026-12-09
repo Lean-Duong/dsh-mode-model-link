@@ -6,6 +6,16 @@
 <title>Mode + model · dsh-mode-model-link</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
+  /* One scale for this card, derived from the brand tokens where they exist.
+     Nothing smaller than 13px: the card is meant to be read at README width. */
+  :root {
+    --fs-micro: 13px;          /* labels, chips, badges, mono keys */
+    --fs-small: 14px;          /* notes, facts, inline code */
+    --fs-body: var(--text-md); /* 16px, lede */
+    --fs-model: 20px;          /* model names */
+    --fs-title: 52px;
+  }
+
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
   html, body { width: 1280px; height: 720px; overflow: hidden; }
@@ -48,16 +58,16 @@
 
   .mono {
     font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: .14em;
+    font-size: var(--fs-micro);
+    letter-spacing: .12em;
     text-transform: uppercase;
   }
 
-  .sep { width: 1px; height: 10px; background: var(--color-line-strong); }
+  .sep { width: 1px; height: 11px; background: var(--color-line-strong); }
 
   .ver {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--fs-micro);
     letter-spacing: .08em;
     color: var(--color-subtle);
     border: 1px solid var(--color-line);
@@ -77,7 +87,7 @@
   h1 {
     font-family: var(--font-display);
     font-weight: 600;
-    font-size: 52px;
+    font-size: var(--fs-title);
     line-height: 1.08;
     letter-spacing: -.025em;
     text-wrap: balance;
@@ -90,15 +100,15 @@
 
   .lede {
     margin-top: var(--space-5);
-    max-width: 46ch;
-    font-size: var(--text-md);
+    max-width: 48ch;
+    font-size: var(--fs-body);
     line-height: 1.6;
     color: var(--color-muted);
   }
 
   .lede code {
     font-family: var(--font-mono);
-    font-size: 14px;
+    font-size: var(--fs-small);
     color: var(--color-text);
     background: var(--color-surface-3);
     border-radius: 6px;
@@ -110,7 +120,7 @@
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    font-size: 12px;
+    font-size: var(--fs-small);
     color: var(--color-subtle);
   }
 
@@ -118,7 +128,7 @@
 
   .install code {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--fs-small);
     color: var(--color-muted);
     letter-spacing: -.01em;
   }
@@ -146,13 +156,14 @@
 
   .chip {
     font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: .16em;
+    font-size: var(--fs-micro);
+    letter-spacing: .14em;
     text-transform: uppercase;
     color: var(--color-text);
     border: 1px solid var(--color-line-strong);
     border-radius: var(--radius-full);
     padding: 5px 12px;
+    white-space: nowrap;
   }
 
   .is-plan .chip {
@@ -162,7 +173,7 @@
   }
 
   .note {
-    font-size: 13px;
+    font-size: var(--fs-small);
     color: var(--color-subtle);
     letter-spacing: .01em;
   }
@@ -171,7 +182,7 @@
 
   .model {
     font-family: var(--font-mono);
-    font-size: 19px;
+    font-size: var(--fs-model);
     letter-spacing: -.01em;
     color: var(--color-text);
     white-space: nowrap;
@@ -179,8 +190,8 @@
 
   .effort {
     font-family: var(--font-mono);
-    font-size: 11px;
-    letter-spacing: .12em;
+    font-size: var(--fs-micro);
+    letter-spacing: .1em;
     text-transform: uppercase;
     color: var(--color-subtle);
     border: 1px solid var(--color-line);
@@ -202,7 +213,7 @@
   }
 
   .bridge .arrows {
-    font-size: 15px;
+    font-size: var(--fs-body);
     line-height: 1;
     color: var(--color-accent);
     letter-spacing: -.08em;
@@ -210,7 +221,7 @@
 
   .bridge .cmd {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--fs-micro);
     letter-spacing: .04em;
     color: var(--color-accent);
     background: rgba(103, 153, 254, .12);
@@ -219,7 +230,7 @@
     padding: 4px 10px;
   }
 
-  .bridge .say { font-size: 12px; letter-spacing: .02em; }
+  .bridge .say { font-size: var(--fs-small); letter-spacing: .02em; }
 
   /* ---------- footer ---------- */
   .facts {
@@ -228,14 +239,14 @@
     gap: var(--space-7);
     border-top: 1px solid var(--color-line);
     padding-top: var(--space-4);
-    font-size: 13px;
+    font-size: var(--fs-small);
     color: var(--color-muted);
   }
 
   .facts b {
     font-family: var(--font-mono);
     font-weight: 400;
-    font-size: 12px;
+    font-size: var(--fs-micro);
     color: var(--color-text);
     margin-right: 6px;
   }
@@ -244,9 +255,9 @@
 
   .sig {
     font-family: var(--font-display);
-    font-size: 12px;
+    font-size: var(--fs-micro);
     font-weight: 600;
-    letter-spacing: .18em;
+    letter-spacing: .16em;
     text-transform: uppercase;
     color: var(--color-subtle);
   }
