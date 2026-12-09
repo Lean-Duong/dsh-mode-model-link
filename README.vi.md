@@ -6,6 +6,8 @@ Một **bundle** DeepSeek Harness gộp "vào plan mode" và "đổi sang model 
 sâu" thành một thao tác. Viết cho Web GUI: không phím tắt, không DOM, không client
 bundle.
 
+Đã được liệt kê trên [DSH Plugin](https://dsh-plugin.org/). This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
+
 ![Hai làn plan và build, mỗi làn kèm model của nó: deepseek-v4.1-flash effort max cho plan, effort low cho build, nối bằng /mode](assets/mode-model-link.png)
 
 ```

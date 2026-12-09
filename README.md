@@ -5,6 +5,8 @@
 A DeepSeek Harness **bundle** that makes plan mode and the model that suits it a
 single action. Modelled for the Web GUI (no keybinding, no DOM, no client bundle).
 
+Listed on [DSH Plugin](https://dsh-plugin.org/). This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information.
+
 ![Plan and build lanes, each with the model it uses: deepseek-v4.1-flash at max effort for plan, at low effort for build, joined by /mode](assets/mode-model-link.png)
 
 ```
