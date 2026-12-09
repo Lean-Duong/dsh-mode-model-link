@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="dsh-design" content="slides">
+<title>Mode + model · dsh-mode-model-link</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { width: 1280px; height: 720px; overflow: hidden; }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .frame {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    padding: var(--space-7) var(--space-9);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-6);
+    overflow: hidden;
+  }
+
+  /* hero glow: the site's canvas field, static */
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: -18% -12% auto -12%;
+    height: 78%;
+    background: radial-gradient(60% 100% at 68% 0%, #1c2f4a 0%, #12202f 46%, transparent 78%);
+    filter: blur(6px);
+    pointer-events: none;
+  }
+
+  .frame > * { position: relative; }
+
+  /* ---------- top ---------- */
+  .top { display: flex; align-items: center; justify-content: space-between; }
+
+  .brand { display: flex; align-items: center; gap: var(--space-3); }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+  }
+
+  .sep { width: 1px; height: 10px; background: var(--color-line-strong); }
+
+  .ver {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .08em;
+    color: var(--color-subtle);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-full);
+    padding: 4px 10px;
+  }
+
+  /* ---------- main ---------- */
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 500px;
+    gap: var(--space-9);
+    align-items: center;
+    padding-bottom: var(--space-2);
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 52px;
+    line-height: 1.08;
+    letter-spacing: -.025em;
+    text-wrap: balance;
+  }
+
+  h1 em {
+    font-style: normal;
+    color: var(--color-accent);
+  }
+
+  .lede {
+    margin-top: var(--space-5);
+    max-width: 46ch;
+    font-size: var(--text-md);
+    line-height: 1.6;
+    color: var(--color-muted);
+  }
+
+  .lede code {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--color-text);
+    background: var(--color-surface-3);
+    border-radius: 6px;
+    padding: 2px 6px;
+  }
+
+  .install {
+    margin-top: var(--space-7);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: 12px;
+    color: var(--color-subtle);
+  }
+
+  .install .mono { color: var(--color-subtle); }
+
+  .install code {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--color-muted);
+    letter-spacing: -.01em;
+  }
+
+  /* ---------- pair ---------- */
+  .pair { display: grid; gap: 0; position: relative; }
+
+  .lane {
+    position: relative;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    padding: 22px var(--space-5);
+    box-shadow: var(--shadow-card);
+    display: grid;
+    gap: 14px;
+  }
+
+  .lane.is-plan {
+    background: linear-gradient(180deg, rgba(103, 153, 254, .10), rgba(103, 153, 254, .02));
+    border-color: rgba(103, 153, 254, .34);
+  }
+
+  .lane-head { display: flex; align-items: baseline; gap: var(--space-3); }
+
+  .chip {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-full);
+    padding: 5px 12px;
+  }
+
+  .is-plan .chip {
+    color: #0a0a0a;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .note {
+    font-size: 13px;
+    color: var(--color-subtle);
+    letter-spacing: .01em;
+  }
+
+  .model-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+
+  .model {
+    font-family: var(--font-mono);
+    font-size: 19px;
+    letter-spacing: -.01em;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .effort {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--color-subtle);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+
+  .is-plan .effort { color: var(--color-accent); border-color: rgba(103, 153, 254, .45); }
+
+  /* bridge between the two lanes */
+  .bridge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-left: 26px;
+    height: 46px;
+    color: var(--color-subtle);
+  }
+
+  .bridge .arrows {
+    font-size: 15px;
+    line-height: 1;
+    color: var(--color-accent);
+    letter-spacing: -.08em;
+  }
+
+  .bridge .cmd {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: .04em;
+    color: var(--color-accent);
+    background: rgba(103, 153, 254, .12);
+    border: 1px solid rgba(103, 153, 254, .32);
+    border-radius: var(--radius-full);
+    padding: 4px 10px;
+  }
+
+  .bridge .say { font-size: 12px; letter-spacing: .02em; }
+
+  /* ---------- footer ---------- */
+  .facts {
+    display: flex;
+    align-items: center;
+    gap: var(--space-7);
+    border-top: 1px solid var(--color-line);
+    padding-top: var(--space-4);
+    font-size: 13px;
+    color: var(--color-muted);
+  }
+
+  .facts b {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: 12px;
+    color: var(--color-text);
+    margin-right: 6px;
+  }
+
+  .facts .grow { flex: 1; }
+
+  .sig {
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--color-subtle);
+  }
+</style>
+</head>
+<body>
+  <main class="frame">
+
+    <header class="top">
+      <div class="brand">
+        <span class="mono">DeepSeek&nbsp;Harness</span>
+        <span class="sep"></span>
+        <span class="mono" style="color: var(--color-subtle)">Bundle</span>
+      </div>
+      <span class="ver">v1.0.0</span>
+    </header>
+
+    <div class="main">
+      <div>
+        <h1>Switch <em>mode</em>.<br>The model<br>comes with it.</h1>
+        <p class="lede">
+          Plan mode should not cost a second gesture. <code>/mode</code> flips the mode
+          <em>and</em> its model in one action — from the composer, the Plan chip, or a typed
+          <code>/plan</code>. No keybinding, no DOM, nothing to re-pick.
+        </p>
+        <p class="install">
+          <span class="mono">install</span>
+          <code>dsh plugin add git+…/mode-model-link#v1.0.0</code>
+        </p>
+      </div>
+
+      <div class="pair">
+        <article class="lane is-plan">
+          <div class="lane-head">
+            <span class="chip">plan</span>
+            <span class="note">thinks longer, then hands off</span>
+          </div>
+          <div class="model-row">
+            <span class="model">deepseek-v4.1-flash</span>
+            <span class="effort">max</span>
+          </div>
+        </article>
+
+        <div class="bridge">
+          <span class="arrows">↕</span>
+          <span class="cmd">/mode</span>
+          <span class="say">one action, both halves</span>
+        </div>
+
+        <article class="lane">
+          <div class="lane-head">
+            <span class="chip">build</span>
+            <span class="note">ships fast, stays cheap</span>
+          </div>
+          <div class="model-row">
+            <span class="model">deepseek-v4.1-flash</span>
+            <span class="effort">low</span>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <footer class="facts">
+      <span><b>/mode pin</b>retarget from the composer</span>
+      <span><b>session events</b>survive restart</span>
+      <span><b>web native</b>Shift+Tab untouched</span>
+      <span class="grow"></span>
+      <span class="sig">dsh-mode-model-link</span>
+    </footer>
+
+  </main>
+</body>
+</html>

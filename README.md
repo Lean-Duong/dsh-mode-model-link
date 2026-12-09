@@ -5,6 +5,8 @@
 A DeepSeek Harness **bundle** that makes plan mode and the model that suits it a
 single action. Modelled for the Web GUI (no keybinding, no DOM, no client bundle).
 
+![Plan and build lanes, each with the model it uses: deepseek-v4.1-flash at max effort for plan, at low effort for build, joined by /mode](assets/mode-model-link.png)
+
 ```
 /mode plan    → plan mode  + the deep-reasoning pair
 /mode build   → build mode + the fast / cheap pair
@@ -103,6 +105,11 @@ node scripts/build-index.mjs --verify
 `market.json` holds the localized texts the index publishes; `scripts/build-index.mjs`
 stamps the version entry with the release commit and validates the result with
 DSH's own `parseMarketIndex`.
+
+The hero image is not a mock-up: `assets/src/hero.html` is its source, using the
+DeepSeek brand tokens copied into `assets/src/tokens.css`, rendered to
+`assets/mode-model-link.png` at 2×. Edit the HTML and re-render rather than
+touching the PNG.
 
 ## License
 

@@ -6,6 +6,8 @@ Một **bundle** DeepSeek Harness gộp "vào plan mode" và "đổi sang model 
 sâu" thành một thao tác. Viết cho Web GUI: không phím tắt, không DOM, không client
 bundle.
 
+![Hai làn plan và build, mỗi làn kèm model của nó: deepseek-v4.1-flash effort max cho plan, effort low cho build, nối bằng /mode](assets/mode-model-link.png)
+
 ```
 /mode plan    → plan mode  + cặp model suy nghĩ sâu
 /mode build   → build mode + cặp model nhanh / rẻ
@@ -102,6 +104,10 @@ node scripts/build-index.mjs --verify
 `market.json` giữ phần chữ song ngữ mà index công bố; `scripts/build-index.mjs`
 gắn version entry với commit phát hành và validate bằng `parseMarketIndex` của
 chính DSH.
+
+Ảnh bìa không phải ảnh chụp màn hình: nguồn là `assets/src/hero.html` (dùng token
+thương hiệu DeepSeek ở `assets/src/tokens.css`), render ra
+`assets/mode-model-link.png` ở 2×. Sửa HTML rồi render lại, đừng sửa PNG.
 
 ## Giấy phép
 
