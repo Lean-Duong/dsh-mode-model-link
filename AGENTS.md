@@ -211,3 +211,8 @@ npm ci
 npm test
 node scripts/build-index.mjs --check
 ```
+
+For source changes during development, do not restart the live DSH to test: use
+the isolated same-version copy in [DEV.md](DEV.md) (`dev/staging.ps1 prepare |
+up | smoke | down`), which mirrors the live profile on its own port and never
+touches `D:\dsh`. Only verify `/mode` in a session opened AFTER any real restart.

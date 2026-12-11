@@ -9,8 +9,8 @@
 #>
 param(
   [Parameter(Mandatory=$true)][ValidateSet('prepare','up','down','status','smoke')][string]$Action,
-  [string]$VersionId = 'rc1',
-  [string]$Variant = 'min',
+  [string]$VersionId = 'live',
+  [string]$Variant = 'copy',
   [int]$Port = 0
 )
 $ErrorActionPreference = 'Stop'
@@ -43,6 +43,9 @@ function Assert-Isolated {
 }
 
 function Get-Cli {
+  # The desktop CLI is the same DSH version the live GUI runs — reuse it, so a
+  # staging cell needs no separate install. Fall back to the pinned npm version
+  # only if the desktop runtime is not present.
   if ($ver.cli -eq 'desktop-or-npm') {
     $exe = 'C:\Users\Duong_Bao\AppData\Local\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh.cmd'
     if (Test-Path $exe) { return @{ File = $exe; Args = @() } }
@@ -101,7 +104,17 @@ switch ($Action) {
     $deps = @{}
     if ($var.bundles -eq '@mirror') {
       $livePkg = Get-Content -Raw 'D:\dsh\profiles\web\package.json' | ConvertFrom-Json
-      if ($livePkg.dependencies) { $livePkg.dependencies.PSObject.Properties | ForEach-Object { $v = [string]$_.Value; if ($_.Name -ne $matrix.plugin.name -and ($v -like 'link:*' -or $v -like 'file:*' -or $v -like 'github:*' -or $v -like 'workspace:*')) { $deps[$_.Name] = $v } } }
+      # Mirror the complete live dependency set, converting link:/file:/github:
+      # specs to absolute paths so pnpm resolves them from the staged profile.
+      if ($livePkg.dependencies) { $livePkg.dependencies.PSObject.Properties | ForEach-Object {
+        $name = $_.Name; $v = [string]$_.Value
+        if ($name -eq $matrix.plugin.name) { return }
+        if ($v -like 'link:*' -or $v -like 'file:*') {
+          $target = $v -replace '^(link|file):', ''
+          if ($target -notmatch '^[A-Za-z]:') { $target = Join-Path 'D:\dsh\profiles\web' $target }
+          $deps[$name] = "file:$($target -replace '/', '\')"
+        } else { $deps[$name] = $v }
+      } }
     } elseif ($pkg.dependencies) { $pkg.dependencies.PSObject.Properties | ForEach-Object { $deps[$_.Name] = $_.Value } }
     $pkg.dependencies = [pscustomobject]$deps
     $pkg.dsh.profile.bundles = $bundles

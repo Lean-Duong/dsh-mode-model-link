@@ -1,15 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (name, dflt = '') => {
   const i = process.argv.indexOf(`--${name}`);
   return i >= 0 ? process.argv[i + 1] : dflt;
 };
-const port = Number(arg('port', '3201'));
+const port = Number(arg('port', '3212'));
 const token = arg('token');
-const key = arg('key', 'test');
+const key = arg('key', 'live-copy');
 if (!token) { console.error('SMOKE FAIL: no token'); process.exit(1); }
 const base = `http://127.0.0.1:${port}`;
 const matrix = JSON.parse(fs.readFileSync(path.join(here, 'matrix.json'), 'utf8'));
@@ -22,12 +23,13 @@ function check(cond, label) { (cond ? notes : fails).push(`${cond ? 'ok' : 'FAIL
 // fetch stays 401 by design, so all HTTP/DOM assertions run in that context.
 async function withBrowser(fn) {
   try {
-    const { createRequire } = await import('node:module');
     const localRequire = createRequire(here + '/');
-    const { chromium } = localRequire('D:/dsh/profiles/web/node_modules/playwright');
+    const playwright = process.env.DSH_SMOKE_PLAYWRIGHT || 'D:/dsh/profiles/web/node_modules/playwright';
+    const chromiumPath = process.env.DSH_SMOKE_CHROMIUM || 'C:/Users/Duong_Bao/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe';
+    const { chromium } = localRequire(playwright);
     const browser = await chromium.launch({
       headless: true,
-      executablePath: 'C:/Users/Duong_Bao/AppData/Local/ms-playwright/chromium-1248/chrome-win64/chrome.exe',
+      executablePath: chromiumPath,
       args: ['--no-sandbox']
     });
     try {
@@ -52,11 +54,11 @@ const dom = await withBrowser(async (page, errors) => {
   const chip = page.locator('[data-dsh-model-per-mode="composer-chip"]');
   const chipVisible = await chip.isVisible();
   const chipText = chipVisible ? (await chip.innerText()).trim() : '';
-  // Old published versions register the opt-in header chip only, and on hosts
-  // without that slot no chip renders at all. The composer chip is the default
-  // of the new dev client. Stranger cells (published package) only assert the
-  // plugin loaded without breaking the page — not the new UI surface.
-  if (key.endsWith('-stranger')) {
+  // The published v1.1.0 bundle registers the opt-in header chip only, and on
+  // hosts without that slot no chip renders at all. The dev client registers
+  // conversation.input.left and shows the chip by default. A published-package
+  // cell therefore only asserts the plugin loaded without breaking the page.
+  if (key.endsWith('-published') || key.endsWith('-stranger')) {
     notes.push(`note published-version chip not expected (composer="${chipText}")`);
   } else {
     const headerChip = page.locator('[data-dsh-model-per-mode="header-chip"], [data-dsh-model-per-mode="mode-chip"]');
@@ -65,7 +67,7 @@ const dom = await withBrowser(async (page, errors) => {
     check(surfaced && (chipText.length > 0 || headerVisible), `mode chip visible (composer="${chipText}", header=${headerVisible})`);
   }
   const real = errors.filter(e => !matrix.whitelistConsole.some(w => e.includes(w)));
-  check(real.length === 0, `no pageerror (${real.slice(0,2).join(' | ')})`);
+  check(real.length === 0, `no pageerror (${real.slice(0, 2).join(' | ')})`);
   return true;
 });
 domChecked = dom === true;

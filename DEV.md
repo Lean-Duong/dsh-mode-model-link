@@ -1,39 +1,22 @@
-# Safe local development without restarting the live DSH
+# Safe plugin dev in 4 commands
 
-The live GUI runs from `D:\dsh` on port 8080. Editing a `link:`-installed plugin
-is live, but restarting the gateway from a session it serves kills that session.
-The rig in `dev/` avoids both problems: each test instance is a separate
-`DSH_HOME`, profile, DSH tool install, and loopback port.
-
-## One cell
+Test on a **separate instance of the same DSH version** — never restart the live
+gateway from a session it serves. `dev/staging.ps1` makes an isolated copy of the
+live profile under `D:\dsh-stage` (own `DSH_HOME`, profile, port 3212); `D:\dsh`
+and ports 3081/3090/8080 are never touched.
 
 ```powershell
-# from this repo
-.\dev\staging.ps1 prepare -VersionId rc1 -Variant min   # creates home + profile
-.\dev\staging.ps1 up     -VersionId rc1 -Variant min   # boots on port 3201
-.\dev\staging.ps1 smoke  -VersionId rc1 -Variant min   # browser + DOM checks
-.\dev\staging.ps1 down   -VersionId rc1 -Variant min   # stops only that port
+# from the repo root
+.\dev\staging.ps1 prepare    # mirror live profile + link this plugin
+.\dev\staging.ps1 up         # boot copy on 127.0.0.1:3212 (desktop DSH 0.2.2-rc.1)
+.\dev\staging.ps1 smoke      # browser checks: 200, client.js, chip, 0 pageerror
+.\dev\staging.ps1 down       # stop only this cell
 ```
 
-`prepare` refuses to touch `D:\dsh`, and `up`/`smoke` refuse to use ports 3081,
-3090, 8080. Tokens and logs land in `D:\dsh-stage\logs\<key>-<port>.*`.
-`dev/matrix.json` defines versions (`rc1`, `rc5`, `alpha23`, `alpha30`), variants
-(`min`, `full`, `conflict`, `stranger`) and ports. Run `npm test` in the repo
-root for the fast unit-level checks before booting anything.
-
-## Workflow
-
-1. Make the source change in this repo; every staged cell with a `link:` spec
-   picks it up on next boot (client.js is loaded fresh on page load).
-2. Boot/smoke the smallest representative cell first (`rc1-min`).
-3. Repeat on `rc5-min`, a full-profile cell, a conflict cell, and one
-   published-package (`stranger`) cell. The stranger cell installs the pinned
-   commit from a custom index, so it proves a fresh user's install path.
-4. Record results in `COMPATIBILITY.md`. Promote to the live profile only with
-   the explicit promote script/backup flow, and never restart the gateway from
-   a session running on the gateway being restarted.
-
-Custom index for branch testing:
-`https://raw.githubusercontent.com/Lean-Duong/dsh-model-per-mode/flash/mode-picker-ux/index.json`
-(the index is rewritten by `node scripts/build-index.mjs` after each publish
-commit, pointing at that commit's 40-hex SHA).
+`npm test` first for fast unit checks. Logs/token: `D:\dsh-stage\logs\live-copy-*`.
+To check the fresh-user path: `... -Variant published` (installs the pinned
+published commit; its old header-only picker has no composer chip — expected).
+Re-run `prepare` whenever the live profile's bundle list changes. For details see
+[COMPATIBILITY.md](COMPATIBILITY.md); for promoting, copy the tested package into
+the live profile and restart the gateway **from outside this session**, then
+refresh the GUI and check the chip.

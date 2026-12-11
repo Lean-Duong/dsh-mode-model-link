@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "stageRoot": "D:\\dsh-stage",
   "realHome": "D:\\dsh",
   "forbiddenPorts": [3081, 3090, 8080],
@@ -9,18 +9,13 @@
     "publishIndex": "https://raw.githubusercontent.com/Lean-Duong/dsh-model-per-mode/main/index.json"
   },
   "versions": [
-    { "id": "rc1", "version": "0.2.2-rc.1", "cli": "desktop-or-npm" },
-    { "id": "rc5", "version": "0.2.2-rc.5", "cli": "npm" },
-    { "id": "alpha23", "version": "0.2.3-alpha.4", "cli": "npm" },
-    { "id": "alpha30", "version": "0.3.0-alpha.1", "cli": "npm", "expectReject": true }
+    { "id": "live", "version": "0.2.2-rc.1", "cli": "desktop-or-npm" }
   ],
   "variants": [
-    { "id": "min", "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app"], "plugin": "dev" },
-    { "id": "full", "bundles": "@mirror", "plugin": "dev" },
-    { "id": "conflict", "bundles": "@mirror", "plugin": "dev", "extraBundles": ["dsh-claude-style", "dsh-design-studio"] },
-    { "id": "stranger", "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app"], "plugin": "publish" }
+    { "id": "copy", "bundles": "@mirror", "plugin": "dev" },
+    { "id": "published", "bundles": ["@deepseek-ai/dsh-base", "@deepseek-ai/dsh-web-app"], "plugin": "publish" }
   ],
-  "ports": { "rc1-min": 3201, "rc1-full": 3202, "rc5-min": 3211, "rc5-full": 3212, "alpha23-min": 3221, "alpha30-min": 3231, "rc1-conflict": 3203, "rc5-stranger": 3219 },
+  "ports": { "live-copy": 3212, "live-published": 3219 },
   "whitelistConsole": [
     "experimental-inspector", "skill-browser", "orca-agent-hooks", "deepseek-account"
   ]
