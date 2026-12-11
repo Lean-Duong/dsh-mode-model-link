@@ -11,12 +11,12 @@
   },
   "plugin": {
     "title": {
-      "en": "Mode + model link",
-      "vi": "Liên kết mode + model"
+      "en": "Model per mode",
+      "vi": "Mỗi mode một model"
     },
     "description": {
-      "en": "One /mode action flips plan/build mode and the matching model, pairs them on every mode change, and /mode pin retargets a mode from the composer.",
-      "vi": "Một lệnh /mode đổi cả plan/build mode và model đi kèm, tự đồng bộ khi đổi mode từ bất kỳ đâu, và /mode pin đổi model mặc định ngay từ composer."
+      "en": "Named plan/build modes, each with its own model + reasoning effort. Switch both in one action via /mode, the header picker, or a Settings page — rename modes and retarget models without editing YAML.",
+      "vi": "Các mode plan/build có tên, mỗi mode một model + reasoning effort riêng. Đổi cả mode lẫn model qua /mode, nút trên header hoặc trang Settings — đổi tên mode và model không cần sửa YAML."
     }
   }
 }

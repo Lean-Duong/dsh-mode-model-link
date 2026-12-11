@@ -10,19 +10,19 @@
   },
   "plugins": [
     {
-      "name": "dsh-mode-model-link",
+      "name": "dsh-model-per-mode",
       "title": {
-        "en": "Mode + model link",
-        "vi": "Liên kết mode + model"
+        "en": "Model per mode",
+        "vi": "Mỗi mode một model"
       },
       "description": {
-        "en": "One /mode action flips plan/build mode and the matching model, pairs them on every mode change, and /mode pin retargets a mode from the composer.",
-        "vi": "Một lệnh /mode đổi cả plan/build mode và model đi kèm, tự đồng bộ khi đổi mode từ bất kỳ đâu, và /mode pin đổi model mặc định ngay từ composer."
+        "en": "Give each plan/build mode its own model + reasoning effort. Switch modes and models in one action via /mode, the header picker, or a Settings page — no YAML needed.",
+        "vi": "Gán cho từng chế độ plan/build một model + reasoning effort riêng. Đổi cả mode lẫn model cùng lúc qua /mode, nút trên header hoặc trang Settings — không cần sửa YAML."
       },
       "author": "Lucian Duong",
-      "homepage": "https://github.com/Lean-Duong/dsh-mode-model-link#readme",
+      "homepage": "https://github.com/Lean-Duong/dsh-model-per-mode#readme",
       "repository": {
-        "url": "https://github.com/Lean-Duong/dsh-mode-model-link"
+        "url": "https://github.com/Lean-Duong/dsh-model-per-mode"
       },
       "versions": [
         {
@@ -30,7 +30,7 @@
           "publishTimestamp": 1796758166,
           "source": {
             "type": "git",
-            "url": "https://github.com/Lean-Duong/dsh-mode-model-link",
+            "url": "https://github.com/Lean-Duong/dsh-model-per-mode",
             "commit": "b5e0a62a4909871d3a5214d4814401247bc0c7ed"
           },
           "engines": {

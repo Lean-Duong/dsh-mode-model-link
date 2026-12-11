@@ -1,42 +1,62 @@
-# Bundle patch for dsh-mode-model-link.
+# Bundle patch for dsh-model-per-mode.
 #
 # A profile is "an ordered stack of plugin-bundle patch layers"; this file is
-# the layer of this bundle. It inserts ONE idle Host plugin row, `mode-model-link`,
-# whose plugin registers the `/mode` command. Nothing here is client-side: the
-# Web GUI discovers `/mode` through `ctx.remote.commands.list()`.
+# the layer of this bundle. It inserts ONE idle Host plugin row, `model-per-mode`,
+# whose plugin registers the `/mode` command and a tiny JSON API. The optional
+# client bundle (declared by `dsh.client` in package.json) reads that API for the
+# mode picker in the session header; without it, `/mode` still does everything.
 #
-# The two targets below are the pair this bundle ships as an EXAMPLE (the
-# author's provider). They are plain `{ provider, model, reasoningEffort? }`
-# selections: any provider registered in your profile works. Change them here,
-# or override the row from your own profile patch
+# Every mode is `{ plan, provider, model, reasoningEffort? }`:
+#   plan: true  -> the mode belongs to plan mode
+#   plan: false -> the mode belongs to normal build mode
+#
+# The four modes below are an EXAMPLE pair of pairs (the author's provider). Any
+# provider registered in your profile works. Add, remove or rename ids freely —
+# `/mode <id>` accepts exactly the ids declared here. Change them here, or
+# override the row from your own profile patch
 # (`$DSH_HOME/profiles/<profile>/cordis.patch.yml`):
 #
-#   - id: mode-model-link
+#   - id: model-per-mode
 #     config:
-#       plan:
-#         provider: <your provider id>
-#         model: <your deep-reasoning model id>
-#         reasoningEffort: high
-#       build:
-#         provider: <your provider id>
-#         model: <your fast/cheap model id>
-#         reasoningEffort: low
+#       modes:
+#         plan-deep:   { plan: true,  provider: <p>, model: <deep model>, reasoningEffort: high }
+#         build-fast:  { plan: false, provider: <p>, model: <fast model>, reasoningEffort: low }
+#       defaultPlan: plan-deep     # optional; the first plan mode otherwise
+#       defaultBuild: build-fast   # optional; the first build mode otherwise
 #
-# A wrong pair is reported by `/mode` (it validates the route before switching)
-# and never breaks the rest of DSH. Once mounted, `/mode pin` writes the pair
+# A wrong target is reported by `/mode` (it validates the route before switching)
+# and never breaks the rest of DSH. Once mounted, `/mode pin` writes a mode
 # through `configEditor` and needs no restart.
+#
+# The original two-key form is still read (as the modes `plan` and `build`), so an
+# already-installed row keeps working after upgrading; the first `/mode pin`
+# migrates it to the `modes` map above.
 
 - insert:
-    - id: mode-model-link
-      name: 'dsh-mode-model-link'
+    - id: model-per-mode
+      name: 'dsh-model-per-mode'
       config:
-        # Deep-thinking pair: plan mode.
-        plan:
-          provider: opencode-go
-          model: deepseek-v4-pro
-          reasoningEffort: high
-        # Fast / cheap pair: normal build mode.
-        build:
-          provider: opencode-go
-          model: deepseek-v4.1-flash
-          reasoningEffort: low
+        modes:
+          # Deep-thinking plan modes.
+          plan-deep:
+            plan: true
+            provider: opencode-go
+            model: deepseek-v4-pro
+            reasoningEffort: high
+          plan-cheap:
+            plan: true
+            provider: opencode-go
+            model: deepseek-v4.1-flash
+          # Normal build modes.
+          build-fast:
+            plan: false
+            provider: opencode-go
+            model: deepseek-v4.1-flash
+            reasoningEffort: low
+          build-strong:
+            plan: false
+            provider: opencode-go
+            model: deepseek-v4-pro
+            reasoningEffort: low
+        defaultPlan: plan-deep
+        defaultBuild: build-fast

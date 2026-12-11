@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="dsh-design" content="slides">
-<title>Mode + model · dsh-mode-model-link</title>
+<title>Mode + model · dsh-model-per-mode</title>
 <link rel="stylesheet" href="tokens.css">
 <style>
   /* One scale for this card, derived from the brand tokens where they exist.
@@ -272,7 +272,7 @@
         <span class="sep"></span>
         <span class="mono" style="color: var(--color-subtle)">Bundle</span>
       </div>
-      <span class="ver">v1.0.0</span>
+      <span class="ver">v1.1.0</span>
     </header>
 
     <div class="main">
@@ -280,12 +280,13 @@
         <h1>Switch <em>mode</em>.<br>The model<br>comes with it.</h1>
         <p class="lede">
           Plan mode should not cost a second gesture. <code>/mode</code> flips the mode
-          <em>and</em> its model in one action — from the composer, the Plan chip, or a typed
-          <code>/plan</code>. No keybinding, no DOM, nothing to re-pick.
+          <em>and</em> its model in one action — from the composer, the Plan chip, a typed
+          <code>/plan</code>, or the header picker. Rename modes and retarget models in
+          Settings → Mode &amp; model. No YAML, no keybinding.
         </p>
         <p class="install">
           <span class="mono">install</span>
-          <code>dsh plugin add git+…/mode-model-link#v1.0.0</code>
+          <code>dsh plugin add git+…/model-per-mode#v1.1.0</code>
         </p>
       </div>
 
@@ -293,11 +294,11 @@
         <article class="lane is-plan">
           <div class="lane-head">
             <span class="chip">plan</span>
-            <span class="note">thinks longer, then hands off</span>
+            <span class="note">Deep plan · default</span>
           </div>
           <div class="model-row">
-            <span class="model">deepseek-v4.1-flash</span>
-            <span class="effort">max</span>
+            <span class="model">opencode-go/deepseek-v4-pro</span>
+            <span class="effort">high</span>
           </div>
         </article>
 
@@ -310,10 +311,10 @@
         <article class="lane">
           <div class="lane-head">
             <span class="chip">build</span>
-            <span class="note">ships fast, stays cheap</span>
+            <span class="note">Fast build · default</span>
           </div>
           <div class="model-row">
-            <span class="model">deepseek-v4.1-flash</span>
+            <span class="model">opencode-go/deepseek-v4.1-flash</span>
             <span class="effort">low</span>
           </div>
         </article>
@@ -321,11 +322,11 @@
     </div>
 
     <footer class="facts">
-      <span><b>/mode pin</b>retarget from the composer</span>
-      <span><b>session events</b>survive restart</span>
-      <span><b>web native</b>Shift+Tab untouched</span>
+      <span><b>/mode pin</b>retarget live, no restart</span>
+      <span><b>named modes</b>plan + build, any count</span>
+      <span><b>web native</b>header chip + Settings page</span>
       <span class="grow"></span>
-      <span class="sig">dsh-mode-model-link</span>
+      <span class="sig">dsh-model-per-mode</span>
     </footer>
 
   </main>

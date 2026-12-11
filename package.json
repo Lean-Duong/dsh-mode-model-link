@@ -1,25 +1,32 @@
 {
-  "name": "dsh-mode-model-link",
-  "version": "1.0.0",
+  "name": "dsh-model-per-mode",
+  "version": "1.1.0",
   "type": "module",
-  "description": "DSH bundle: one /mode action flips plan/build mode and the matching model, and /mode pin retargets a mode without editing YAML.",
+  "description": "DSH bundle: named plan/build modes, each with its own model + reasoning effort. /mode switches mode and model together, with a header picker and a Settings page (no YAML).",
   "license": "MIT",
   "author": "Lucian Duong",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Lean-Duong/dsh-mode-model-link.git"
+    "url": "git+https://github.com/Lean-Duong/dsh-model-per-mode.git"
   },
-  "homepage": "https://github.com/Lean-Duong/dsh-mode-model-link#readme",
+  "homepage": "https://github.com/Lean-Duong/dsh-model-per-mode#readme",
   "bugs": {
-    "url": "https://github.com/Lean-Duong/dsh-mode-model-link/issues"
+    "url": "https://github.com/Lean-Duong/dsh-model-per-mode/issues"
   },
   "keywords": [
     "dsh",
     "deepseek-harness",
     "dsh-bundle",
     "plan-mode",
+    "build-mode",
     "model",
-    "slash-command"
+    "model-per-mode",
+    "plan-build",
+    "reasoning-effort",
+    "slash-command",
+    "model-picker",
+    "settings-page",
+    "web-ui"
   ],
   "engines": {
     "dsh": ">=0.2.2-rc.1 <0.3.0",
@@ -27,10 +34,13 @@
   },
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
   "files": [
     "index.js",
+    "client.js",
     "cordis.patch.yml",
     "README.md",
     "README.vi.md",
@@ -41,6 +51,12 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-slots"
+      ]
     }
   },
   "scripts": {
