@@ -2,10 +2,10 @@
 
 **English** · [Tiếng Việt](README.vi.md)
 
-A DeepSeek Harness **bundle** that turns "switch into plan mode" and "switch to the
-model that suits it" into one action — for as many named modes as you declare.
-Host plugin first (the `/mode` command), plus an optional client bundle that adds a
-mode picker to the session header.
+A DeepSeek Harness **plugin** (shipped as a plugin bundle) that turns "switch into
+plan mode" and "switch to the model that suits it" into one action — for as many
+named modes as you declare. Host plugin first (the `/mode` command), plus an
+optional client part that adds a mode picker to the session header.
 
 Listed on [DSH Plugin](https://dsh-plugin.org/). This project authorizes DSH Plugin to list this repository and display its plugin information. Formerly named `dsh-mode-model-link` — the listing entry is being re-keyed, and old links redirect.
 

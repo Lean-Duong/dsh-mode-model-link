@@ -2,10 +2,10 @@
 
 [English](README.md) · **Tiếng Việt**
 
-Một **bundle** DeepSeek Harness gộp "vào plan mode" và "đổi sang model hợp với
-mode đó" thành một thao tác — với bao nhiêu chế độ có tên tuỳ bạn khai báo. Phần
-Host đứng một mình (lệnh `/mode`); kèm một client bundle tuỳ chọn thêm nút chọn
-mode ngay trên thanh tiêu đề phiên chat.
+Một **plugin** DeepSeek Harness (đóng gói dạng plugin bundle) gộp "vào plan mode"
+và "đổi sang model hợp với mode đó" thành một thao tác — với bao nhiêu chế độ có
+tên tuỳ bạn khai báo. Phần Host đứng một mình (lệnh `/mode`); kèm một phần client
+tuỳ chọn thêm nút chọn mode ngay trên thanh tiêu đề phiên chat.
 
 Đã được liệt kê trên [DSH Plugin](https://dsh-plugin.org/). Dự án cho phép DSH Plugin liệt kê repo này và hiển thị thông tin plugin. Trước đây tên là `dsh-mode-model-link` — entry đang được đổi key, link cũ tự redirect.
 
