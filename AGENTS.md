@@ -11,7 +11,7 @@ are examples, not a universal default.
 | package | an npm package (git, npm, or `link:`) | this repository root |
 | **bundle** | a package that declares `dsh.bundle.patch` and therefore pushes Loader rows into a profile | `package.json` → `dsh.bundle.patch` → `cordis.patch.yml` |
 | plugin | one Loader row with `apply()`; this bundle inserts one Host plugin | `cordis.patch.yml` → `- id: model-per-mode` → `index.js` |
-| client bundle (optional) | a Web-GUI module that registers the header picker and the Settings page | `package.json` → `dsh.client` → `client.js` |
+| client bundle (optional) | a Web-GUI module that registers the composer picker (default), an opt-in header picker, and the Settings page | `package.json` → `dsh.client` → `client.js` |
 
 A DSH profile is "an ordered stack of plugin-bundle patch layers"; the bundle
 name must be listed in that profile's `dsh.profile.bundles`. Installing therefore
@@ -21,8 +21,9 @@ list edit.
 
 The Host half registers `/mode`, which the Web GUI discovers through
 `ctx.remote.commands.list()` and shows under `+` → Commands. The client bundle is
-optional: it adds a mode-picker chip to the session header plus a Settings → Mode &
-model page, and when the profile does not compose it the plugin loses only those.
+optional: it adds a mode-picker chip at the left end of the chat input box (default)
+plus a Settings → Mode & model page, and when the profile does not compose it the
+plugin loses only those.
 
 Requirements: DSH `>=0.2.2-rc.1 <0.3.0` (`engines.dsh`), Node 20+, and any DSH
 profile. Nothing outside the profile is modified.
@@ -93,6 +94,7 @@ Override in the **profile** patch, `$DSH_HOME/profiles/<profile>/cordis.patch.ym
         reasoningEffort: low
     defaultPlan: plan-deep        # optional; first plan mode otherwise
     defaultBuild: build-fast      # optional; first build mode otherwise
+    chipPlacement: composer       # composer (default), header, or both
 ```
 
 Add as many modes as you want, on either flag. The original two-key row
@@ -100,10 +102,12 @@ Add as many modes as you want, on either flag. The original two-key row
 so an already-installed profile keeps working; the first `/mode pin` rewrites it
 into the `modes` map.
 
-Expected: `/mode list` shows every mode with `default`/`current` marks;
-`/mode <id>` reports `plan mode · <id> · <provider>/<model>` (or `build mode · …`).
-A wrong route is answered with an error by `/mode` (it resolves the route before
-switching) and leaves DSH untouched — it cannot corrupt the Session log.
+Expected: `/mode list` shows every mode with its id, provider/model, effort and
+`default`/`current` marks; `/mode help` shows the same list. `/mode <id>` (or a
+display `label`, case/separator-insensitive) reports `plan mode · <id> ·
+<provider>/<model>` (or `build mode · …`). A wrong route/label is answered with an
+error by `/mode` (it resolves the target before switching) and leaves DSH
+untouched — it cannot corrupt the Session log.
 
 Users who would rather not edit YAML can pick the model in the composer and run
 `/mode pin <mode-id>` (writes through `configEditor`, applied live, no restart).
@@ -125,7 +129,8 @@ map (or the legacy `plan`/`build` keys), and no `skipping profile bundle` on std
 
 ```text
 # b) inside a NEW session (a session opened before the restart will not have /mode)
-/mode list    # → every mode, grouped by plan/build, [default]/[current] marked
+/mode list    # → every mode with id/provider/model/effort, grouped by flag, [default]/[current] marked
+/mode help    # → same list
 /mode build-fast   # → "build mode · build-fast · <provider>/<model> · low"
 /mode plan         # → "plan mode · <defaultPlan> · <provider>/<model> · high"
 /mode pin          # → "pinned <mode-id> · <provider>/<model> · saved to the profile patch, applied live"
@@ -133,10 +138,12 @@ map (or the legacy `plan`/`build` keys), and no `skipping profile bundle` on std
 ```
 
 `/mode` must also appear under `+` → Commands with no extra wiring. If the profile
-composes the client bundle, two more surfaces appear: a mode chip in the session
-header (popover rows show each mode's `provider/model · effort`, `✓` on the current
-mode, `default` badge on the flag default) and a **Settings → Mode & model** page
-where every mode can be renamed, retargeted, added, removed and made default without
+composes the client bundle, two more surfaces appear: a mode chip at the left end
+of the chat input box (default `chipPlacement: composer`; `header` restores the old
+session-header chip, `both` shows it in both places), whose popover rows show each
+mode's name **and id** plus `provider/model · effort`, `✓` on the current mode and
+a `default` badge on the flag default; and a **Settings → Mode & model** page where
+every mode can be renamed, retargeted, added, removed and made default without
 touching YAML. Both talk to the plugin's JSON API: `state`, `select`, `catalog`,
 `save`, `add`, `remove`, `default` under `/dsh-model-per-mode/api/`.
 
@@ -182,7 +189,8 @@ with `/mode reset` first, or it stays behind as a harmless override.
 - Never test `/mode` in a session that was already open before the restart.
 - Never add a client-side keybinding or DOM bridge for `/mode`: it needs neither,
   and Shift+Tab is reserved by DSH. The optional client bundle registers exactly
-  two slots (`conversation.session.header.utilities` and `settings.section`) and no
+  three slots (`conversation.input.left`, the opt-in
+  `conversation.session.header.utilities`, and `settings.section`) and no
   keybinding.
 - Do not run `/mode` with an `autoPin: true` row while comparing models in a
   loop — every manual pick rewrites the profile patch.
@@ -192,7 +200,8 @@ with `/mode reset` first, or it stays behind as a harmless override.
 `npm test` runs `test/mode.test.mjs`, a hand-rolled cordis-like context covering:
 legacy and named configs, config validation, every `/mode` verb, the plan/build
 observer, the JSON `state`/`select` routes, the client bundle's slot registrations
-(header picker + settings page),
+(composer picker + opt-in header picker + settings page), label selectors and
+`chipPlacement`,
 `/mode pin` + `/mode reset` writes (including the legacy→`modes` migration), a
 missing `configEditor`, invalid target rejection, and the `autoPin` observer. Run
 it before trusting a fork:
@@ -202,3 +211,8 @@ npm ci
 npm test
 node scripts/build-index.mjs --check
 ```
+
+For source changes during development, do not restart the live DSH to test: use
+the isolated same-version copy in [DEV.md](DEV.md) (`dev/staging.ps1 prepare |
+up | smoke | down`), which mirrors the live profile on its own port and never
+touches `D:\dsh`. Only verify `/mode` in a session opened AFTER any real restart.

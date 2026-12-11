@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="dsh-design" content="web">
+<title>Composer chip · UI figures · dsh-model-per-mode</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="ui.css">
+</head>
+<body>
+<main class="figure">
+  <header class="figure-head">
+    <h2>One chip, four named modes</h2>
+    <span class="meta">fig 1 · <b>composer</b></span>
+  </header>
+
+  <div class="screen">
+    <img src="raw/composer.png" alt="Real composer mode chip with its popover open, showing four modes grouped by plan and build">
+    <div class="callouts">
+      <div class="callout" style="left:47%;top:88%"><span class="num">5</span><span class="tail" style="width:30px"></span></div>
+      <div class="callout" style="left:4%;top:9%"><span class="num">1</span><span class="tail" style="width:18px"></span></div>
+      <div class="callout" style="left:6%;top:16%"><span class="num">2</span><span class="tail" style="width:60px"></span></div>
+      <div class="callout" style="left:4%;top:41%"><span class="num">3</span><span class="tail" style="width:130px"></span></div>
+      <div class="callout" style="left:57%;top:63%"><span class="num">4</span><span class="tail" style="width:20px"></span></div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="item"><b>1</b><span>Group headings <code>PLAN</code> / <code>BUILD</code> — the chip lands in one flag; a mode's colour dot shows which.</span></div>
+    <div class="item"><b>2</b><span>Mode name and id, e.g. <code>plan-deep</code> — a <code>label</code> replaces the id when one is set.</span></div>
+    <div class="item"><b>3</b><span><code>provider/model · effort</code> — the route this mode switches to; effort is omitted when unset.</span></div>
+    <div class="item"><b>4</b><span><code>default</code> badge — where a bare plan/build toggle lands. Configured with <code>defaultPlan</code> / <code>defaultBuild</code>.</span></div>
+    <div class="item"><b>5</b><span>The chip itself: blue dot = plan, green = build. Click any row to enter that flag <em>and</em> adopt its model; <code>Esc</code> or a click outside closes the popover.</span></div>
+  </div>
+
+  <footer class="figure-foot">
+    <span>real composer · captured on an isolated staging instance</span>
+    <span class="sig">dsh-model-per-mode</span>
+  </footer>
+</main>
+</body>
+</html>

@@ -124,6 +124,7 @@ console.log('\nconfig: legacy two-key form still reads as two modes')
 	ok('build mode keeps its flag', normal.modes.get('build')?.plan === false)
 	ok('defaults name them', normal.defaults.true === 'plan' && normal.defaults.false === 'build')
 	ok('autoPin defaults to off', normal.autoPin === false)
+	ok('chip defaults to the composer', normal.chipPlacement === 'composer', String(normal.chipPlacement))
 }
 
 console.log('\nconfig: named modes, explicit and implicit defaults')
@@ -149,6 +150,9 @@ console.log('\nconfig: bad rows are rejected with a precise message')
 	ok('default naming an unknown mode', /config\.defaultPlan names "nope"/.test(throws({ modes: multi.modes, defaultPlan: 'nope' })))
 	ok('default naming a mode of the wrong flag', /not a plan mode/.test(throws({ modes: multi.modes, defaultPlan: 'build-fast' })))
 	ok('legacy row missing build', /config\.build/.test(throws({ plan: config.plan })))
+	ok('bad chip placement', /config\.chipPlacement must be one of/.test(throws({ modes: multi.modes, chipPlacement: 'sideways' })))
+	ok('header chip placement accepted', normalizeConfig({ modes: multi.modes, chipPlacement: 'header' }).chipPlacement === 'header')
+	ok('both chip placements accepted', normalizeConfig({ modes: multi.modes, chipPlacement: 'both' }).chipPlacement === 'both')
 }
 
 console.log('\nbuild -> plan (toggle, legacy config)')
@@ -158,6 +162,7 @@ console.log('\nbuild -> plan (toggle, legacy config)')
 	const cmd = commandOf(s)
 	ok('command "mode" registered', cmd !== undefined)
 	ok('description present', typeof cmd?.description === 'string' && cmd.description.length > 0)
+	ok('hint names the real ids', cmd?.input?.hint?.includes('plan') && cmd?.input?.hint?.includes('build'), cmd?.input?.hint)
 	const result = await handlerOf(s, '')
 	ok('result success', result.kind === 'success', JSON.stringify(result))
 	ok('ran /plan', JSON.stringify(s.executed) === JSON.stringify(['/plan']), JSON.stringify(s.executed))
@@ -194,6 +199,7 @@ console.log('\nexplicit arguments')
 	const bad = await handlerOf(s, 'nonsense')
 	ok('bad arg -> error result', bad.kind === 'error' && bad.text.includes('nonsense'), JSON.stringify(bad))
 	ok('bad arg lists the mode ids', bad.text.includes('plan, build'), bad.text)
+	ok('bad arg shows the full mode list', /plan:\s*\n\s+.*\(id: plan\)/.test(bad.text), bad.text)
 }
 
 console.log('\nnamed modes: pick a non-default plan mode')
@@ -205,6 +211,49 @@ console.log('\nnamed modes: pick a non-default plan mode')
 	ok('did not re-run /plan', s.executed.length === 0, JSON.stringify(s.executed))
 	ok('selected the cheap plan model', s.selected[0]?.model === 'deepseek-v4.1-flash', JSON.stringify(s.selected))
 	ok('text names the mode id', /plan mode · plan-cheap/.test(r.text), r.text)
+}
+
+console.log('\nnamed modes: a display name selects the mode too')
+{
+	const labelledMulti = {
+		...multi,
+		modes: {
+			...multi.modes,
+			'plan-cheap': { ...multi.modes['plan-cheap'], label: 'Quick plan' },
+			'plan-deep': { ...multi.modes['plan-deep'], label: 'Deep plan' },
+		},
+	}
+	for (const [input, expected] of [
+		['Quick plan', 'deepseek-v4.1-flash'],
+		['quick_plan', 'deepseek-v4.1-flash'],
+		['DEEP PLAN', 'deepseek-v4-pro'],
+		['Deep plan', 'deepseek-v4-pro'],
+	]) {
+		const s = makeCtx({ planActive: true })
+		apply(s.ctx, labelledMulti)
+		const r = await handlerOf(s, input)
+		ok(`"${input}" selects the labelled mode`, r.kind === 'success' && s.selected[0]?.model === expected, `${r.text} ${JSON.stringify(s.selected)}`)
+	}
+	const hintState = makeCtx({ planActive: true })
+	apply(hintState.ctx, labelledMulti)
+	const hint = commandOf(hintState).input.hint
+	ok('hint lists every configured id', ['plan-deep', 'plan-cheap', 'build-fast', 'build-strong'].every((id) => hint.includes(id)), hint)
+}
+
+console.log('\nambiguous display names are refused without switching')
+{
+	const ambiguous = {
+		modes: {
+			'plan-a': { plan: true, provider: 'p', model: 'a', label: 'Quick plan' },
+			'plan-b': { plan: true, provider: 'p', model: 'b', label: 'Quick_plan' },
+		},
+	}
+	const s = makeCtx({ planActive: true })
+	apply(s.ctx, ambiguous)
+	const r = await handlerOf(s, 'Quick plan')
+	ok('errors on ambiguity', r.kind === 'error' && /several modes/.test(r.text), r.text)
+	ok('lists both candidate ids', r.text.includes('plan-a') && r.text.includes('plan-b'), r.text)
+	ok('nothing selected', s.selected.length === 0)
 }
 
 console.log('\nnamed modes: pick a build mode, flag follows')
@@ -237,6 +286,9 @@ console.log('\n/mode list marks defaults and the current mode')
 	ok('marks the current mode', /plan-cheap  \[current\]/.test(r.text) || /plan-cheap[\s\S]*current/.test(r.text), r.text)
 	ok('marks the default', /plan-deep[\s\S]*default/.test(r.text), r.text)
 	ok('groups by flag', /plan:/.test(r.text) && /build:/.test(r.text), r.text)
+	ok('shows the model route for each mode', /opencode-go\/deepseek-v4-pro · high/.test(r.text), r.text)
+	const help = await handlerOf(s, 'help')
+	ok('/mode help is an alias of list', help.kind === 'success' && help.text === r.text, help.text)
 }
 
 console.log('\n/mode list without an agent is fine, but /mode still needs one')
@@ -419,6 +471,7 @@ console.log('\nclient API: state')
 	ok('defaults flagged', r.body?.modes?.find((m) => m.id === 'plan-deep')?.isDefault === true)
 	ok('every mode carries a name', r.body?.modes?.every((m) => typeof m.name === 'string' && m.name !== ''), JSON.stringify(r.body?.modes))
 	ok('name defaults to the id', r.body?.modes?.find((m) => m.id === 'plan-deep')?.name === 'plan-deep')
+	ok('chip placement is published', r.body?.chip === 'composer', String(r.body?.chip))
 	const missing = await callRoute(route, { url: `${API}state?session=nope` })
 	ok('unknown session still answers', missing.status === 200 && missing.body?.currentModeId === null, JSON.stringify(missing))
 }
@@ -639,13 +692,22 @@ console.log('\nclient bundle: slot registration')
 		},
 	}
 	client.apply(ctx)
-	ok('two slots registered', registered.length === 2, JSON.stringify(registered.length))
+	ok('three slots registered', registered.length === 3, JSON.stringify(registered.length))
+	const composer = registered.find((entry) => entry.definition?.name === 'conversation.input.left')
 	const header = registered.find((entry) => entry.definition?.name === 'conversation.session.header.utilities')
 	const settings = registered.find((entry) => entry.definition?.name === 'settings.section')
-	ok('into the session header', header !== undefined, JSON.stringify(registered.map((entry) => entry.definition?.name)))
-	ok('with a component', typeof header?.component === 'function')
-	ok('slot id is namespaced', header?.definition?.id === 'dsh-model-per-mode', JSON.stringify(header?.definition?.id))
+	ok('into the chat composer', composer !== undefined, JSON.stringify(registered.map((entry) => entry.definition?.name)))
+	ok('never binds the single composer bar slot (it belongs to the shipped InputBar)',
+		registered.every((entry) => entry.definition?.name !== 'conversation.composer.bar'),
+		JSON.stringify(registered.map((entry) => entry.definition?.name)))
+	ok('composer slot id is namespaced', composer?.definition?.id === 'dsh-model-per-mode-composer', JSON.stringify(composer?.definition?.id))
+	ok('composer order puts it at the leading edge', composer?.definition?.order === -30, JSON.stringify(composer?.definition?.order))
+	ok('the composer slot injects the placement', composer?.definition?.inject?.('s1')?.placement === 'composer', JSON.stringify(composer?.definition?.inject?.('s1')))
+	ok('with a component', typeof composer?.component === 'function')
+	ok('into the session header too (opt-in)', header !== undefined, JSON.stringify(registered.map((entry) => entry.definition?.name)))
+	ok('header slot id is namespaced', header?.definition?.id === 'dsh-model-per-mode', JSON.stringify(header?.definition?.id))
 	ok('negative order sits left of the other header widgets', header?.definition?.order === -20, JSON.stringify(header?.definition?.order))
+	ok('header slot injects its placement', header?.definition?.inject?.('s1')?.placement === 'header', JSON.stringify(header?.definition?.inject?.('s1')))
 	ok('a Settings page is contributed too', settings !== undefined, JSON.stringify(registered.map((entry) => entry.definition?.name)))
 	ok('the page carries a component', typeof settings?.component === 'function')
 	ok('the page labels itself', settings?.definition?.label?.() === 'Mode & model', JSON.stringify(settings?.definition?.label?.()))
@@ -823,12 +885,23 @@ console.log('\nclient bundle: every popover listener is removed on close')
 	}
 	render()
 	ok('closed picker installs no listener', added.length === 0, JSON.stringify(added))
+	ok('wrap uses the header marker', tree.props?.['data-dsh-model-per-mode'] === 'wrap', JSON.stringify(tree.props?.['data-dsh-model-per-mode']))
+
+	// With chipPlacement: composer, the header slot renders nothing.
+	const previousState = hooks[0]
+	hooks[0] = { chip: 'composer', modes: [] }
+	cursor = 0
+	tree = client._test.ModePicker({ sid: undefined, placement: 'header' })
+	ok('header chip hidden when only composer is enabled', tree === null, JSON.stringify(tree))
+	hooks[0] = previousState
+	render()
 
 	tree.children[0].props.onClick() // open
 	render()
 	const opened = added.map(([type]) => type).sort()
 	ok('open installs mousedown + keydown', JSON.stringify(opened) === JSON.stringify(['keydown', 'mousedown']), JSON.stringify(opened))
 	ok('popover carries its test attribute', tree.children[1]?.props?.['data-dsh-model-per-mode'] === 'popover', JSON.stringify(tree.children[1]?.props?.['data-dsh-model-per-mode']))
+	ok('header popover opens downward', tree.children[1]?.props?.style?.top === 'calc(100% + 6px)' && tree.children[1]?.props?.style?.bottom === undefined, JSON.stringify(tree.children[1]?.props?.style))
 
 	const escape = added.find(([type]) => type === 'keydown')[1]
 	escape({ key: 'Escape' })
@@ -836,6 +909,16 @@ console.log('\nclient bundle: every popover listener is removed on close')
 	ok('close removes both listeners', removed.length === 2, JSON.stringify(removed.map(([type]) => type)))
 	ok('the very handlers that were added are removed', added.every(([type, fn]) => removed.some(([removedType, removedFn]) => removedType === type && removedFn === fn)))
 	ok('nothing listening after close', added.length - removed.length === 0, `${added.length} added / ${removed.length} removed`)
+
+	// The composer chip carries its own marker and opens upward, above the input.
+	hooks.length = 0
+	hooks[0] = null
+	hooks[1] = true
+	cursor = 0
+	tree = client._test.ModePicker({ sid: undefined, placement: 'composer' })
+	ok('composer wrap is marked', tree.props?.['data-dsh-model-per-mode'] === 'composer-wrap', JSON.stringify(tree.props?.['data-dsh-model-per-mode']))
+	ok('composer chip is marked', tree.children[0]?.props?.['data-dsh-model-per-mode'] === 'composer-chip', JSON.stringify(tree.children[0]?.props?.['data-dsh-model-per-mode']))
+	ok('composer popover opens upward', tree.children[1]?.props?.style?.bottom === 'calc(100% + 6px)' && tree.children[1]?.props?.style?.top === 'auto', JSON.stringify(tree.children[1]?.props?.style))
 	delete globalThis.document
 }
 

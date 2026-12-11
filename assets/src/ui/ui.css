@@ -1,0 +1,153 @@
+/* Shared frame for the README UI figures.
+   Inherits the plugin's own design tokens from ../tokens.css. */
+:root {
+  --figure-w: 1160px;
+  --figure-pad: 40px;
+  --ink: var(--color-text, #e8edf6);
+  --muted: var(--color-muted, #a8b3c6);
+  --subtle: var(--color-subtle, #7c8ba3);
+  --line: var(--color-line, #2a3546);
+  --surface: var(--color-surface, #141b26);
+  --surface-2: var(--color-surface-2, #1a2330);
+  --accent: var(--color-accent, #6799fe);
+  --green: #4ade80;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; padding: 0; background: var(--color-bg, #0b1017); }
+
+body {
+  color: var(--ink);
+  font-family: var(--font-sans, "Inter", system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+
+.figure {
+  width: var(--figure-w);
+  margin: 0 auto;
+  padding: var(--figure-pad);
+  display: grid;
+  gap: 24px;
+}
+
+.figure-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.figure-head h2 {
+  margin: 0;
+  font-family: var(--font-display, inherit);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -.02em;
+}
+
+.figure-head .meta {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+
+.figure-head .meta b { color: var(--accent); font-weight: 400; }
+
+.screen {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-xl, 16px);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-card, 0 24px 60px rgba(0,0,0,.45));
+}
+
+.screen > img, .screen > .canvas { display: block; width: 100%; height: auto; }
+
+.screen .callouts { position: absolute; inset: 0; pointer-events: none; }
+
+.callout {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.callout .num {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent);
+  color: #0a0a0a;
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  font-weight: 700;
+  box-shadow: 0 2px 8px rgba(0,0,0,.5), 0 0 0 3px rgba(11,16,23,.9);
+}
+
+.callout .tail {
+  height: 1px;
+  min-width: 22px;
+  background: var(--accent);
+  opacity: .7;
+}
+
+/* The numbered callouts sit outside the mock content, never on top of it.
+   Column-style numbers ride in the narrow gutter under the figure heading. */
+.callout.gutter { position: static; display: inline-flex; }
+.callout.gutter .tail { display: none; }
+
+.number-rail {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0;
+  margin: -8px 0 0;
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 32px;
+  margin: 0;
+  padding: 20px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg, 12px);
+  background: var(--surface-2);
+}
+
+.legend .item { display: flex; gap: 10px; align-items: baseline; font-size: 13px; line-height: 1.5; }
+.legend .item b {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--accent);
+  flex: 0 0 20px;
+}
+.legend .item span { color: var(--muted); }
+.legend .item code {
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  color: var(--ink);
+}
+
+.figure-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 4px;
+  border-top: 1px solid var(--line);
+  font-family: var(--font-mono, monospace);
+  font-size: 12px;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--subtle);
+}
+
+.figure-foot .sig { color: var(--ink); font-weight: 700; }

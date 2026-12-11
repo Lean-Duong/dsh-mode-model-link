@@ -2,9 +2,11 @@
  * dsh-model-per-mode — client half.
  *
  * Two surfaces, one Host plugin behind them:
- * - a mode picker in the session header: one chip showing the mode the session
- *   is in, and a popover listing every configured mode together with the
- *   provider/model/effort behind it;
+ * - a mode picker chip showing the mode the session is in, with a popover listing
+ *   every configured mode together with the provider/model/effort behind it. It
+ *   sits at the left of the chat composer tool row by default (`chipPlacement:
+ *   composer`), away from header widgets owned by skins like dsh-claude-style;
+ *   `chipPlacement: header` / `both` opt into the old session-header slot;
  * - a "Mode & model" page in Settings, where the modes can be retargeted,
  *   renamed, added, removed and marked as the default — the model is chosen
  *   from the provider catalog instead of hand-editing YAML.
@@ -29,7 +31,7 @@ window.__ModuleLoader__.load({
 		const EFFORTS = ['', 'low', 'medium', 'high', 'xhigh']
 
 		const CSS = {
-			// ── header chip ──
+			// ── mode picker chip ──
 			wrap: { position: 'relative', display: 'inline-flex', alignItems: 'center' },
 			chip: {
 				display: 'inline-flex', alignItems: 'center', gap: '6px', maxWidth: '260px',
@@ -107,6 +109,10 @@ window.__ModuleLoader__.load({
 			},
 			error: { fontSize: '12px', color: 'var(--dsw-alias-state-danger-primary, #d33)' },
 			ok: { fontSize: '12px', opacity: '.6' },
+
+			// In the composer the popover must open upward, above the input box.
+			popComposer: { bottom: 'calc(100% + 6px)', top: 'auto', left: 0, right: 'auto' },
+			chipComposer: { marginRight: '6px' },
 		}
 
 		function groupOf(modes) {
@@ -144,6 +150,7 @@ window.__ModuleLoader__.load({
 
 		function ModePicker(props) {
 			const sid = props.sid
+			const placement = props.placement === 'composer' ? 'composer' : 'header'
 			const [state, setState] = React.useState(null)
 			const [open, setOpen] = React.useState(false)
 			const [busy, setBusy] = React.useState(false)
@@ -185,6 +192,13 @@ window.__ModuleLoader__.load({
 				: (state !== null && typeof state.mode === 'string' ? state.mode : 'mode')
 			const isPlan = current !== null ? current.plan === true : (state !== null && state.mode === 'plan')
 
+			// Only render in the slots the profile opted into. `chip` comes from the
+			// Host `state` route; default to 'both' until it loads so a one-slot
+			// profile never loses its chip during the first poll.
+			const chipPlacement = state !== null && typeof state.chip === 'string' ? state.chip : 'both'
+			if (placement === 'composer' && chipPlacement !== 'composer' && chipPlacement !== 'both') return null
+			if (placement === 'header' && chipPlacement !== 'header' && chipPlacement !== 'both') return null
+
 			const pick = (id) => {
 				if (busy) return
 				setBusy(true)
@@ -220,22 +234,22 @@ window.__ModuleLoader__.load({
 				])),
 			]
 
-			return h('div', { ref: boxRef, style: CSS.wrap, 'data-dsh-model-per-mode': 'wrap' }, [
+			return h('div', { ref: boxRef, style: CSS.wrap, 'data-dsh-model-per-mode': placement === 'composer' ? 'composer-wrap' : 'wrap' }, [
 				h('button', {
 					key: 'chip',
 					type: 'button',
-					style: CSS.chip,
+					style: placement === 'composer' ? { ...CSS.chip, ...CSS.chipComposer } : CSS.chip,
 					onClick: () => setOpen((was) => !was),
 					title: current !== null ? current.label : 'Switch mode',
 					'aria-haspopup': 'listbox',
 					'aria-expanded': open ? 'true' : 'false',
-					'data-dsh-model-per-mode': 'chip',
+					'data-dsh-model-per-mode': placement === 'composer' ? 'composer-chip' : 'chip',
 				}, [
 					h('span', { key: 'd', style: { ...CSS.dot, background: isPlan ? 'var(--dsw-alias-state-business-primary, #4f7cff)' : 'var(--dsw-alias-state-success-primary, #2e9e5b)' } }),
 					h('span', { key: 'n', style: CSS.name }, label),
 					h('span', { key: 'c', style: CSS.caret }, '▾'),
 				]),
-				open ? h('div', { key: 'pop', style: CSS.pop, role: 'listbox', 'data-dsh-model-per-mode': 'popover' }, [
+				open ? h('div', { key: 'pop', style: placement === 'composer' ? { ...CSS.pop, ...CSS.popComposer } : CSS.pop, role: 'listbox', 'data-dsh-model-per-mode': 'popover' }, [
 					...section('plan', grouped.plan),
 					...section('build', grouped.build),
 					error === '' ? null : h('div', { key: 'err', style: { ...CSS.note, color: 'var(--dsw-alias-state-danger-primary, #d33)' } }, error),
@@ -416,12 +430,31 @@ window.__ModuleLoader__.load({
 		exports.inject = ['slots']
 
 		exports.apply = function apply(ctx) {
+			// Default home: the left end of the composer tool row. The popover
+			// opens upward, so nothing is clipped by the composer/input dock.
+			//
+			// Do NOT register into `conversation.composer.bar`: that slot is
+			// `kind: "single"` and already owned by the shipped InputBar (priority
+			// 0). A second priority-0 registration makes ui-conversation's own
+			// registration throw, so the client boot fails with
+			// "web boot: N entries did not activate" and the whole Web GUI is
+			// unusable. `conversation.input.left` is the list slot for compact
+			// controls in the composer tool row — additive and collision-free.
+			ctx.effect(() => ctx.slots.inject('conversation.input.left', () => ctx.slots.register({
+				name: 'conversation.input.left',
+				id: 'dsh-model-per-mode-composer',
+				order: -30,
+				inject: (sessionId) => ({ sid: sessionId, placement: 'composer' }),
+			}, ModePicker)), 'dsh-model-per-mode: composer mode picker')
+
+			// Opt-in legacy home. Skins like dsh-claude-style own part of this header
+			// band, so a chip here is only shown when the profile asks for it.
 			ctx.effect(() => ctx.slots.inject('conversation.session.header.utilities', () => ctx.slots.register({
 				name: 'conversation.session.header.utilities',
 				id: 'dsh-model-per-mode',
 				order: -20,
-				inject: (sessionId) => ({ sid: sessionId }),
-			}, ModePicker)), 'dsh-model-per-mode: mode picker')
+				inject: (sessionId) => ({ sid: sessionId, placement: 'header' }),
+			}, ModePicker)), 'dsh-model-per-mode: header mode picker')
 
 			// A host without the Settings slot simply never calls this factory, so
 			// the picker above is unaffected when the page cannot be contributed.

@@ -5,7 +5,7 @@
  *   /mode                        toggle (plan <-> build), landing in that flag's default mode
  *   /mode <mode-id>              land in plan or build mode with that mode's model
  *   /mode plan | /mode build     shorthand for the flag's default mode
- *   /mode list                   list every configured mode and mark the current one
+ *   /mode list | /mode help      list every configured mode and mark the current one
  *   /mode pin [<mode-id>]        make the composer's current model that mode's default
  *   /mode rename <id> <new-id>   rename a mode id in the profile patch (defaults follow it)
  *   /mode label <id> <text|->    set or clear a mode's display name (the id keeps working)
@@ -20,8 +20,13 @@
  *   defaultPlan: plan-deep        # optional; first plan mode otherwise
  *   defaultBuild: build-fast      # optional; first build mode otherwise
  *
- * `label` is display-only: the picker, `/mode list` and the replies show it, and
- * the id stays the thing `/mode <id>` and `pin` match on.
+ * `label` is display-only for UI, but `/mode` also accepts it (case-insensitive,
+ * with `_`, `-`, `.` and spaces treated alike), so `/mode Quick plan` selects
+ * `plan-cheap` even though the id is what `pin` and scripts keep using.
+ *
+ * `chipPlacement` ('composer' by default, or 'header'/'both') moves the optional
+ * client chip to the chat composer, away from header widgets owned by skins like
+ * dsh-claude-style; the header slot stays available as an opt-in.
  *
  * ...or the original two-key form, which is read as the modes `plan` and `build`:
  *
@@ -39,8 +44,8 @@
  *
  * The Host half is complete on its own: a profile without the client bundle
  * still gets `/mode` (the Web GUI lists it under `+` -> Commands). When the
- * client bundle IS loaded, it adds a mode picker to the session header that
- * talks to this plugin over the two routes below.
+ * client bundle IS loaded, it adds a mode picker to the chat composer (or the
+ * session header if asked) that talks to this plugin over the JSON API below.
  *
  * Everything is logged into the Session, never kept in page state:
  * `/plan` appends `plan/mode`, `agent.model.select()` appends `model/selection`,
@@ -99,8 +104,20 @@ function readMode(id, raw, where) {
 /** Mode ids are used verbatim as `/mode` arguments and as YAML keys. */
 const MODE_ID = /^[A-Za-z0-9][A-Za-z0-9._-]*$/
 
+/** Where the optional client chip renders: the chat composer by default. */
+const CHIP_PLACEMENTS = ['composer', 'header', 'both']
+
+/** Read `chipPlacement`, defaulting to the composer; reject any other value. */
+function readChipPlacement(row) {
+	const value = row.chipPlacement
+	if (value === undefined || value === null || value === '') return 'composer'
+	if (typeof value !== 'string' || CHIP_PLACEMENTS.includes(value.trim()) === false)
+		throw new TypeError(`config.chipPlacement must be one of ${CHIP_PLACEMENTS.join(', ')}`)
+	return value.trim()
+}
+
 /**
- * Normalize the row config into `{ modes: Map, defaults, autoPin }`.
+ * Normalize the row config into `{ modes: Map, defaults, autoPin, chipPlacement }`.
  *
  * Accepts the named shape (`modes` + optional `defaultPlan`/`defaultBuild`) and
  * the original two-key shape (`plan`/`build`), so an existing installed profile
@@ -145,6 +162,7 @@ export function normalizeConfig(config) {
 				false: pick(modes, false, row.defaultBuild, 'defaultBuild'),
 			}),
 			autoPin: row.autoPin === true,
+			chipPlacement: readChipPlacement(row),
 		})
 	}
 
@@ -155,6 +173,7 @@ export function normalizeConfig(config) {
 		modes: new Map([[planMode.id, planMode], [buildMode.id, buildMode]]),
 		defaults: Object.freeze({ true: planMode.id, false: buildMode.id }),
 		autoPin: row.autoPin === true,
+		chipPlacement: readChipPlacement(row),
 	})
 }
 
@@ -254,7 +273,33 @@ export function apply(ctx, config) {
 			return { mode }
 		}
 		const available = [...modes.keys()].join(', ')
-		return { error: `/mode takes a mode id (${available}), "list", "pin", "rename", "label", or "reset" (got "${verb}")` }
+		return { error: `/mode takes a mode id or display name (${available}), "list"/"help", "pin", "rename", "label", or "reset" (got "${verb}")` }
+	}
+
+	/**
+	 * Compare user input against a mode's id and display name, treating `_`, `-`,
+	 * `.` and spaces alike so `/mode Quick plan` and `/mode quick_plan` both work.
+	 * @param text - the raw text to compare.
+	 * @returns a normalized comparison key.
+	 */
+	const foldName = (text) => String(text ?? '').toLowerCase().trim().replace(/[._-]+/g, ' ').replace(/\s+/g, ' ')
+
+	/**
+	 * Match one `/mode` argument to a configured mode. Exact id first, then a
+	 * case-insensitive id, then folded display names; several matches are an
+	 * ambiguity error rather than an arbitrary pick.
+	 * @param arg - the text after `/mode` (may contain spaces, e.g. "Quick plan").
+	 * @returns `{ mode }`, `{ error }`, or `undefined` for no match.
+	 */
+	function matchMode(arg) {
+		if (typeof arg !== 'string' || arg.trim() === '') return undefined
+		const byId = findMode(arg.trim())
+		if (byId !== undefined) return { mode: byId }
+		const folded = foldName(arg)
+		const hits = [...modes.values()].filter((mode) => foldName(mode.id) === folded || foldName(mode.label) === folded)
+		if (hits.length === 1) return { mode: hits[0] }
+		if (hits.length > 1) return { error: `"${arg}" matches several modes (${hits.map((mode) => mode.id).join(', ')}) — use a mode id` }
+		return undefined
 	}
 
 	/**
@@ -522,17 +567,20 @@ export function apply(ctx, config) {
 				const marks = []
 				if (mode.id === isDefault) marks.push('default')
 				if (current !== undefined && mode.id === current.id) marks.push('current')
-				const alias = mode.label === undefined ? '' : `  (id: ${mode.id})`
-				rows.push(`  ${labelOf(mode)}${alias}${marks.length === 0 ? '' : `  [${marks.join(', ')}]`}`)
+				rows.push(`  ${labelOf(mode)}  (id: ${mode.id})${marks.length === 0 ? '' : `  [${marks.join(', ')}]`}`)
 			}
 		}
 		return rows.join('\n')
 	}
 
+	// The hint is built from the configured ids so the composer shows the real
+	// targets, not just "[<mode-id>]". Kept short enough to read in one line.
+	const hint = `[${[...modes.keys()].join('|')}|plan|build|list|help|pin [<mode-id>]|rename <id> <new-id>|label <id> <text|->|reset]`
+
 	ctx.effect(() => ctx.commands.register({
 		name: 'mode',
-		description: 'Switch plan/build mode and the model that suits it, from a named mode list',
-		input: { hint: '[<mode-id>|plan|build|list|pin [<mode-id>]|rename <id> <new-id>|label <id> <text|->|reset]' },
+		description: 'Switch plan/build mode and its model by mode id or display name; /mode list shows them all',
+		input: { hint },
 		handler: async ({ agent, rawInput, signal }) => {
 			if (agent === undefined) return { kind: 'error', text: '/mode needs an agent session' }
 			const rawParts = String(rawInput ?? '').trim().split(/\s+/).filter((part) => part !== '')
@@ -540,6 +588,7 @@ export function apply(ctx, config) {
 			const parts = rawParts.map((part) => part.toLowerCase())
 			const verb = parts[0] ?? ''
 			const fail = (message) => ({ kind: 'error', text: message })
+			const withList = (message) => ({ kind: 'error', text: `${message}\n\n${listText(agent)}` })
 
 			if (verb === 'rename') {
 				const from = findMode(parts[1])
@@ -581,8 +630,8 @@ export function apply(ctx, config) {
 				}
 			}
 
-			if (verb === 'list') {
-				if (parts.length > 1) return fail('/mode list takes no argument')
+			if (verb === 'list' || verb === 'help') {
+				if (parts.length > 1) return fail(`/mode ${verb} takes no argument`)
 				return { kind: 'success', text: listText(agent) }
 			}
 
@@ -611,8 +660,11 @@ export function apply(ctx, config) {
 				mode = defaultModeFor(effectivePlan(agent.session) !== true)
 				if (mode === undefined) return fail('/mode: no mode is configured for the other flag')
 			} else {
-				const resolved = resolveVerb(verb)
-				if (resolved.error !== undefined) return fail(resolved.error)
+				// A display name may contain spaces ("Quick plan") or use `_` in
+				// place of them; try the whole input before falling back to verbs.
+				const whole = matchMode(rawParts.join(' '))
+				const resolved = whole ?? resolveVerb(verb)
+				if (resolved.error !== undefined) return withList(resolved.error)
 				mode = resolved.mode
 			}
 			try {
@@ -710,6 +762,7 @@ export function apply(ctx, config) {
 			const current = agent === undefined ? undefined : modeOf(agent)
 			const flag = planOf(agent?.session)
 			json(res, 200, {
+				chip: normal.chipPlacement,
 				modes: [...modes.values()].map((mode) => ({
 					id: mode.id,
 					name: nameOf(mode),

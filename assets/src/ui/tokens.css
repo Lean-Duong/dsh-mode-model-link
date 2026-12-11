@@ -1,0 +1,99 @@
+/* 站点自托管字体（DM Sans / Montserrat / Fragment Mono，SIL OFL）。
+   把 fonts/ 目录和这两个 css 一起复制进设计目录；没有字体文件时自动退回系统字体。 */
+@font-face { font-family: "DM Sans"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/dm-sans-400.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/dm-sans-500.woff2") format("woff2"); }
+@font-face { font-family: "DM Sans"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/dm-sans-700.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/montserrat-400.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/montserrat-500.woff2") format("woff2"); }
+@font-face { font-family: "Montserrat"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/montserrat-600.woff2") format("woff2"); }
+@font-face { font-family: "Fragment Mono"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/fragment-mono-latin.woff2") format("woff2"); }
+
+/* Be Vietnam Pro — dùng cho bản hero tiếng Việt; bộ vietnamese (OFL) tự host. */
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 400; font-style: normal; font-display: swap; src: url("fonts/be-vietnam-pro-400-vietnamese.woff2") format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 500; font-style: normal; font-display: swap; src: url("fonts/be-vietnam-pro-500-vietnamese.woff2") format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 600; font-style: normal; font-display: swap; src: url("fonts/be-vietnam-pro-600-vietnamese.woff2") format("woff2"); }
+@font-face { font-family: "Be Vietnam Pro"; font-weight: 700; font-style: normal; font-display: swap; src: url("fonts/be-vietnam-pro-700-vietnamese.woff2") format("woff2"); }
+
+/* 设计系统「DeepSeek」的设计变量
+   来源：https://www.deepseek.com/en/harness/（2026-11-14 提取，并对照页面截图核对过）
+   站点是深色单主题：近黑底 + 蓝黑首屏光场 + 白色胶囊按钮。表面和边框用半透明白，叠在底色上。
+   复制到设计目录，每屏 <link rel="stylesheet" href="tokens.css">（先 tokens 后 components） */
+:root {
+  /* 颜色：按角色定义 */
+  --color-bg: #0a0a0a;                       /* 页面背景 */
+  --color-bg-hero: #1a2a41;                  /* 首屏蓝黑（网站是 canvas 光场，这里取其中间色） */
+  --color-surface: rgba(255, 255, 255, .04); /* 卡片、弹层；叠在 bg 上 ≈ #141414 */
+  --color-surface-2: rgba(255, 255, 255, .06); /* 分组、次级表面 ≈ #191919 */
+  --color-surface-3: rgba(255, 255, 255, .12); /* hover、选中 ≈ #262626 */
+  --color-text: #ffffff;                     /* 正文 */
+  --color-muted: rgba(255, 255, 255, .8);    /* 次要文字 ≈ #cecece · 12.6:1 */
+  --color-subtle: rgba(255, 255, 255, .5);   /* 说明文字 ≈ #858585 · 5.4:1 */
+  --color-placeholder: rgba(255, 255, 255, .3); /* 占位文字 */
+  --color-line: rgba(255, 255, 255, .1);     /* 边框、分割线 ≈ #232323 */
+  --color-line-strong: rgba(255, 255, 255, .24); /* 强调边框 ≈ #3d3d3d */
+  --color-primary: #ffffff;                  /* 主色：白色胶囊按钮（网站上唯一的强调色） */
+  --color-primary-hover: #cccccc;            /* 主按钮 hover（网站是压一层黑 20%） */
+  --color-primary-ink: #0a0a0a;              /* 主色上的文字 */
+  --color-accent: #6799fe;                   /* 品牌蓝（站点深色主题 --ds-color-brand）· 7.1:1，只用于链接、选中、焦点 */
+  --color-accent-soft: #73a3d2;              /* 品牌浅蓝，深底上做正文级链接更稳 · 7.4:1 */
+
+  /* 标志（logo.svg 里用的两个变量；用 <img> 引用时取文件里的 fallback 值） */
+  --logo-foreground: #f9fafb;                /* 鲸鱼 + 字标 + HARNESS 胶囊底 */
+  --logo-chip-text: #353638;                 /* 胶囊里的 HARNESS 字 */
+
+  /* 首屏光场：网站是 canvas 动画，这里是静态近似，别拿它当普通渐变到处用 */
+  --gradient-hero: radial-gradient(95% 120% at 50% 0%, #1a2a41 0%, #111e2f 45%, #0a0a0a 100%);
+
+  /* 字体 */
+  --font-sans: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: Montserrat, "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: "Fragment Mono", "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "Noto Sans SC", monospace;
+
+  /* 字号阶梯（照站点实际用的档位） */
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-md: 16px;
+  --text-lg: 22px;   /* heading2 */
+  --text-xl: 28px;   /* heading1（小屏） */
+  --text-2xl: 36px;  /* heading1（桌面） */
+  --text-3xl: 40px;  /* hero */
+  --text-4xl: 48px;  /* slogan */
+  --leading-tight: 1.5;
+  --leading-body: 1.6;
+
+  /* 间距（4 / 8 的倍数） */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 40px;
+  --space-8: 56px;
+  --space-9: 80px;
+
+  /* 圆角（站点 --ds-radius-*） */
+  --radius-sm: 8px;
+  --radius-input: 10px;
+  --radius-md: 12px;   /* 图片、媒体 */
+  --radius-lg: 16px;   /* 面板 */
+  --radius-xl: 24px;   /* 卡片 */
+  --radius-full: 100px; /* 按钮胶囊 */
+
+  /* 阴影（站点深色主题的卡片阴影是顶部内高光，不是投影） */
+  --shadow-card: inset 0 1px 0 rgba(255, 255, 255, .12);
+  --shadow-pop: 0 8px 24px rgba(0, 0, 0, .3);
+
+  /* 玻璃效果 */
+  --blur-glass: 12px;
+
+  /* 动效 */
+  --ease: cubic-bezier(.2, .8, .2, 1);
+  --dur: 200ms;
+}
+
+/* 站点只有深色主题（CSS 里另有浅色变量，但页面没用）。需要浅色版时按角色自己配，不要用猜出来的颜色。 */
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur: 0ms; }
+}

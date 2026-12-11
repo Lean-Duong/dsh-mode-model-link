@@ -1,0 +1,7 @@
+{
+  "port": 3212,
+  "publishedIndex": "https://raw.githubusercontent.com/Lean-Duong/dsh-model-per-mode/main/index.json",
+  "checks": [
+    { "selector": "[data-dsh-model-per-mode=\"composer-chip\"]", "label": "mode chip visible in composer" }
+  ]
+}

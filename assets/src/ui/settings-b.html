@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="dsh-design" content="web">
+<title>Settings B · anatomy · dsh-model-per-mode</title>
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="settings.css">
+</head>
+<body>
+<main class="figure">
+  <header class="figure-head">
+    <h2>One row = one mode, one model</h2>
+    <span class="meta">fig 2 · <b>B — anatomy</b></span>
+  </header>
+
+  <div class="callouts number-rail" aria-hidden="true">
+    <span class="callout gutter"><span class="num">1</span></span>
+    <span class="callout gutter"><span class="num">2</span></span>
+    <span class="callout gutter"><span class="num">3</span></span>
+    <span class="callout gutter"><span class="num">4</span></span>
+    <span class="callout gutter"><span class="num">5</span></span>
+    <span class="callout gutter"><span class="num">6</span></span>
+    <span class="callout gutter"><span class="num">7</span></span>
+  </div>
+
+  <div class="screen">
+    <div class="canvas anatomy">
+      <h3>Mode &amp; model</h3>
+      <p class="intro">Every mode is a name plus a route: provider, model and reasoning effort. Editing a field saves to the profile patch and applies live — no restart.</p>
+
+      <div class="group">
+        <div class="group-label">Plan</div>
+        <div class="mode-row">
+          <div class="field">Deep plan</div><div class="field select">opencode-go</div>
+          <div class="field select">deepseek-v4-pro</div><div class="field select effort">high</div>
+          <button class="btn on" type="button">default</button><button class="icon-btn" type="button">×</button>
+        </div>
+        <div class="mode-row">
+          <div class="field">Quick plan</div><div class="field select">opencode-go</div>
+          <div class="field select">deepseek-v4.1-flash</div><div class="field select effort">high</div>
+          <button class="btn" type="button">set default</button><button class="icon-btn" type="button">×</button>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-label">Build</div>
+        <div class="mode-row">
+          <div class="field">Fast build</div><div class="field select">opencode-go</div>
+          <div class="field select">deepseek-v4.1-flash</div><div class="field select effort">low</div>
+          <button class="btn" type="button">set default</button><button class="icon-btn" type="button">×</button>
+        </div>
+        <div class="mode-row">
+          <div class="field">Strong build</div><div class="field select">opencode-go</div>
+          <div class="field select">hy4-flash</div><div class="field select effort">high</div>
+          <button class="btn on" type="button">default</button><button class="icon-btn" type="button">×</button>
+        </div>
+      </div>
+
+      <div class="add-row">
+        <button class="btn" type="button">+ Plan mode</button>
+        <button class="btn" type="button">+ Build mode</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="legend">
+    <div class="item"><b>1</b><span><code>PLAN</code> / <code>BUILD</code> — the flag each group belongs to.</span></div>
+    <div class="item"><b>2</b><span>Display name — edit in place; an empty name shows the id.</span></div>
+    <div class="item"><b>3</b><span>Provider and model — validated against the models in this profile.</span></div>
+    <div class="item"><b>4</b><span>Reasoning effort — only values that model declares.</span></div>
+    <div class="item"><b>5</b><span><code>set default</code> / <code>default</code> — where a bare toggle lands for that group.</span></div>
+    <div class="item"><b>6</b><span><code>×</code> removes a mode; the last of a group stays.</span></div>
+    <div class="item"><b>7</b><span><code>+ Plan mode</code> / <code>+ Build mode</code> add a mode with an auto id.</span></div>
+  </div>
+
+  <footer class="figure-foot">
+    <span>HTML mock of the real Settings page · same fields, no account data</span>
+    <span class="sig">dsh-model-per-mode</span>
+  </footer>
+</main>
+</body>
+</html>

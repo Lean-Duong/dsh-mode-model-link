@@ -50,11 +50,13 @@ Never install from `main` or a branch name.
 dsh --profile <profile> --dump-config | Select-String -Context 0,4 'model-per-mode'
 ```
 
-and in a **new** session: `/mode list`, `/mode <mode-id>`, `/mode plan`,
-`/mode build`, `/mode pin`, `/mode reset`. With the client bundle composed, the
-session header also shows the mode picker chip.
+and in a **new** session: `/mode list` (or `/mode help`), `/mode <mode-id>`
+(or its display label), `/mode plan`, `/mode build`, `/mode pin`, `/mode reset`.
+With the client bundle composed, the mode picker chip appears at the left end of
+the chat input box (set `chipPlacement: header` in the profile patch to put it
+back on the session header, or `both` for both).
 
-What a user actually types day to day, and what the header chip does, is in
+What a user actually types day to day, and what the chip does, is in
 [README → Quick start: switching in chat](README.md#quick-start-switching-in-chat)
 (Vietnamese: [README.vi.md → Dùng nhanh trong chat](README.vi.md#dùng-nhanh-trong-chat)).
 
