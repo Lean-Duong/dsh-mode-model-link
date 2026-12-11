@@ -87,6 +87,26 @@ Compatibility notes worth knowing:
   `both`), our header row has `id: dsh-model-per-mode`, `order: -20` and coexists
   with them. No keybinding is taken (Shift+Tab stays DSH's).
 
+## What it looks like
+
+**The mode chip** lives at the left end of the chat composer. Click it to open a
+popover grouped by `plan` / `build`; each row shows the mode name and id, the
+`provider/model · effort` route, a `default` badge on the flag default, and the
+matching colour dot — blue for plan, green for build. Pick a row to enter that
+flag *and* adopt its model in one step. The screenshot below was captured from an
+isolated staging instance (the real UI, not a mock):
+
+![Composer chip with the mode popover open](assets/ui-composer.png)
+
+**Settings → Mode & model** is the no-YAML editor for the same modes. One row is
+one mode: display name, provider, model and reasoning effort, with `set default`
+and `✕` at the right. `+ Plan mode` / `+ Build mode` add a mode with an auto id.
+Edits are validated against `ctx.llm`, saved to the profile patch through
+`configEditor`, and applied live — no restart. The figure below is an HTML mock of
+that page (same fields, no account data):
+
+![Settings → Mode & model anatomy](assets/ui-settings-anatomy.png)
+
 ## Install
 
 Three routes, all documented step by step in [AGENTS.md](AGENTS.md); the short

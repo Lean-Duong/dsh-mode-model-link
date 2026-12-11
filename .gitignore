@@ -1,3 +1,7 @@
 node_modules/
 *.log
 .DS_Store
+
+# Design sources + raw captures: only the rendered PNGs in assets/ ship.
+assets/src/ui/raw/
+assets/src/ui/fonts/

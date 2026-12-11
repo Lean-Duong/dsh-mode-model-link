@@ -85,6 +85,25 @@ Vài điểm tương thích nên biết:
   chip trên tiêu đề có `id: dsh-model-per-mode`, `order: -20` và vẫn chung sống
   được với chúng; không chiếm phím tắt nào (Shift+Tab vẫn của DSH).
 
+## Giao diện
+
+**Chip mode** nằm ở đầu ô nhập chat. Bấm vào mở popover chia nhóm `plan` /
+`build`; mỗi dòng hiện tên và id của mode, route `provider/model · effort`, nhãn
+`default` trên mode mặc định của cờ, kèm chấm màu tương ứng — xanh dương là plan,
+xanh lá là build. Chọn một dòng là vào đúng cờ *và* dùng luôn model của mode đó.
+Ảnh dưới chụp từ một staging instance cô lập (UI thật, không phải mock):
+
+![Chip composer với popover mode đang mở](assets/ui-composer.png)
+
+**Settings → Mode & model** là trình sửa các mode không cần đụng YAML. Mỗi dòng là
+một mode: tên hiển thị, provider, model, reasoning effort, kèm `set default` và
+`✕` bên phải. `+ Plan mode` / `+ Build mode` thêm mode với id tự sinh. Mỗi thay đổi
+được kiểm tra qua `ctx.llm`, ghi vào profile patch qua `configEditor`, áp dụng
+ngay — không cần restart. Hình dưới là bản mock HTML của trang đó (cùng các
+trường, không có dữ liệu tài khoản):
+
+![Cấu trúc Settings → Mode & model](assets/ui-settings-anatomy.png)
+
 ## Cài
 
 Ba đường, chi tiết từng bước trong [AGENTS.md](AGENTS.md); bản ngắn:
