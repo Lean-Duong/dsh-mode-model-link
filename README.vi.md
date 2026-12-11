@@ -5,7 +5,8 @@
 Một **plugin** DeepSeek Harness (đóng gói dạng plugin bundle) gộp "vào plan mode"
 và "đổi sang model hợp với mode đó" thành một thao tác — với bao nhiêu chế độ có
 tên tuỳ bạn khai báo. Phần Host đứng một mình (lệnh `/mode`); kèm một phần client
-tuỳ chọn thêm nút chọn mode ngay trên thanh tiêu đề phiên chat.
+tuỳ chọn thêm nút chọn mode **ở đầu ô nhập chat** (góc trái của dock composer),
+không còn tranh chấp thanh tiêu đề với plugin khác.
 
 Đã được liệt kê trên [DSH Plugin](https://dsh-plugin.org/). Dự án cho phép DSH Plugin liệt kê repo này và hiển thị thông tin plugin. Trước đây tên là `dsh-mode-model-link` — entry đang được đổi key, link cũ tự redirect.
 
@@ -29,14 +30,19 @@ mode, ghi thẳng vào profile patch, áp dụng ngay, không cần restart.
 
 Có ba bề mặt, cả ba đều đi qua cùng một Host plugin:
 
-1. **Chip mode trên thanh tiêu đề phiên chat** (cần client bundle). Chip hiện mode
-   đang dùng kèm chấm màu — xanh dương là plan, xanh lá là build — bấm vào mở
-   popover chia nhóm `plan` / `build`. Mỗi dòng hiện tên mode và bên dưới là model
+1. **Chip mode ở đầu ô nhập chat** (cần client bundle, mặc định
+   `chipPlacement: composer`). Chip hiện mode đang dùng kèm chấm màu — xanh
+   dương là plan, xanh lá là build — bấm vào mở popover **lên phía trên**, chia
+   nhóm `plan` / `build`. Mỗi dòng hiện tên mode **kèm id** và bên dưới là model
    mà nó sẽ chuyển sang (`provider/model · effort`); mode đang dùng có `✓`, mode
    mặc định của cờ có nhãn `default`. Bấm một mode là vào đúng cờ plan/build *và*
-   đổi model trong cùng một thao tác. `Esc` hoặc bấm ra ngoài để đóng.
+   đổi model trong cùng một thao tác. `Esc` hoặc bấm ra ngoài để đóng. Nếu profile
+   đặt `chipPlacement: header`, chip quay lại thanh tiêu đề; `both` hiện ở cả hai.
 2. **`/mode` trong ô chat.** Lệnh cũng nằm trong `+` → Commands, nên profile không
-   có client bundle vẫn dùng được.
+   có client bundle vẫn dùng được. Gõ `/mode` để xem toàn bộ mode kèm id và model,
+   hoặc `/mode help` để xem lại danh sách đó. Tên hiển thị cũng dùng được:
+   `/mode Quick plan` chọn mode có tên *Quick plan* (`_`, `-`, `.` và dấu cách
+   được coi như nhau, nên `quick_plan` cũng được).
 3. **Settings → Mode & model** (cần client bundle). Cách chỉnh mode không cần sửa
    YAML: mỗi mode có tên hiển thị, provider, model, reasoning effort, nút
    `set default`; `+ Plan mode` / `+ Build mode` để thêm mode mới (tự sinh id),
@@ -52,7 +58,8 @@ Các thao tác hay dùng:
 | Lượt lập kế hoạch mạnh | `/mode plan-deep` |
 | Việc thường, nhanh | `/mode build-fast` |
 | Việc thường, mạnh | `/mode build-strong` |
-| Xem đang cấu hình những gì | `/mode list` |
+| Xem đang cấu hình những gì | `/mode list` (hoặc `/mode help`) |
+| Chuyển bằng tên dễ đọc | `/mode Quick plan` |
 | Nhận model vừa chọn trong composer làm mặc định | `/mode pin` |
 | Đặt tên dễ đọc cho một mode | `/mode label plan-deep "Suy nghĩ sâu"` |
 | Đổi hẳn id của mode | `/mode rename plan-deep brain` |
@@ -73,10 +80,10 @@ Vài điểm tương thích nên biết:
   mỗi lần chọn model bằng tay sẽ ghi đè profile patch.
 - `/mode pin` và `/mode reset` ghi qua `configEditor`, áp dụng ngay — không cần
   restart. Mọi thứ còn lại chỉ được dựng lúc boot.
-- Plugin khác có thể đăng ký widget vào cùng slot thanh tiêu đề. Của ta có
-  `id: dsh-model-per-mode`, `order: -20`, nên `dsh-claude-style` và
-  `dsh-design-studio` cùng tồn tại bình thường; không chiếm phím tắt nào
-  (Shift+Tab vẫn của DSH).
+- Chip mặc định nằm trong slot composer nên không còn chung băng với
+  `dsh-claude-style` / `dsh-design-studio`. Nếu bạn bật `header` (hoặc `both`),
+  chip trên tiêu đề có `id: dsh-model-per-mode`, `order: -20` và vẫn chung sống
+  được với chúng; không chiếm phím tắt nào (Shift+Tab vẫn của DSH).
 
 ## Cài
 
@@ -129,19 +136,26 @@ bạn**, `$DSH_HOME/profiles/<profile>/cordis.patch.yml`:
         reasoningEffort: low
     defaultPlan: plan-deep    # không bắt buộc; mặc định là mode plan đầu tiên
     defaultBuild: build-fast  # không bắt buộc; mặc định là mode build đầu tiên
+    chipPlacement: composer   # composer (mặc định), header, hoặc both
 ```
 
-- **Id đặt tuỳ ý** (chữ, số, `.`, `_`, `-`) và đúng là thứ `/mode <id>` nhận.
+- **Id đặt tuỳ ý** (chữ, số, `.`, `_`, `-`) và là thứ `/mode <id>` nhận.
   Hai mode plan, năm mode build, hay mỗi cờ một mode đều được.
-- **`label`** không bắt buộc, chỉ để hiển thị: nút trên header, `/mode list` và mọi
-  câu trả lời hiện nó, còn id vẫn là khoá mà `/mode <id>` và `pin` so khớp. Đặt
-  trong YAML, hoặc ngay trong chat: `/mode label <id> "Tên dễ đọc"` (xoá bằng
+- **`label`** không bắt buộc, để hiển thị và cũng dùng để chọn: chip, `/mode list`
+  và mọi câu trả lời hiện nó; `/mode` nhận cả tên này — chữ hoa/thường và
+  `_`/`-`/`.`/dấu cách được coi như nhau, nên mode có nhãn `Quick plan` chọn được
+  bằng `/mode Quick plan` lẫn `/mode quick_plan`. Id vẫn là khoá chính (`pin`,
+  `rename`, `label` luôn nhận id; tên trùng thì bị từ chối). Đặt trong YAML, hoặc
+  ngay trong chat: `/mode label <id> "Tên dễ đọc"` (xoá bằng
   `/mode label <id> -`). Đổi hẳn id thì dùng `/mode rename <id> <id-mới>` — mode
   chuyển sang khoá mới, `defaultPlan` / `defaultBuild` đi theo, phần còn lại giữ nguyên.
 - **`plan`** xếp mode vào plan mode (`true`) hay build mode thường (`false`).
 - **`reasoningEffort`** không bắt buộc, nhưng phải là effort model đó thật sự khai báo.
 - **`defaultPlan` / `defaultBuild`** là nơi `/mode` trần và `/plan` trần rơi vào khi
   đổi cờ.
+- **`chipPlacement`** quyết định chip client hiện ở đâu: `composer` (mặc định,
+  đầu ô nhập chat), `header` (thanh tiêu đề như cũ) hoặc `both`. Giá trị khác bị
+  từ chối.
 - Route sai bị `/mode` từ chối trước khi ghi bất cứ thứ gì. Không muốn sửa YAML?
   Chọn model trong composer rồi `/mode pin <mode-id>`.
 
@@ -165,8 +179,9 @@ một dạng thay vì hai.
 | --- | --- |
 | `/mode` | Đảo plan ↔ build, rơi vào mode mặc định của cờ đó |
 | `/mode <mode-id>` | Vào đúng cờ plan/build của mode đó và đổi sang model của nó |
+| `/mode <tên hiển thị>` | Cũng được — `_`, `-`, `.` và dấu cách coi như nhau (vd `quick_plan`) |
 | `/mode plan` / `/mode build` | Viết tắt cho mode mặc định của cờ |
-| `/mode list` | Mọi mode, nhóm theo cờ, đánh dấu `default` / `current` |
+| `/mode list` / `/mode help` | Mọi mode kèm id, model, effort, nhóm theo cờ, đánh dấu `default` / `current` |
 | `/mode pin [<mode-id>]` | Lấy model đang chọn làm mặc định của mode đó (mặc định: mode đang dùng) |
 | `/mode rename <id> <id-mới>` | Đổi id trong profile patch; mặc định đi theo, áp dụng ngay |
 | `/mode label <id> <chữ>` | Đặt tên hiển thị cho mode (`-` để xoá); id vẫn dùng để chọn |
@@ -178,12 +193,14 @@ dạng Session event (`plan/mode`, `model/selection`) — vì thế restart vẫ
 
 ## Nút chọn mode và trang Settings (client bundle)
 
-Khi profile nạp client bundle (`dsh.client` trong `package.json`), có thêm hai chỗ:
+Khi profile nạp client bundle (`dsh.client` trong `package.json`), có thêm hai chỗ
+(chip đi theo `chipPlacement`, mặc định `composer`):
 
-- **Chip trên thanh tiêu đề phiên chat** — hiện mode đang dùng; bấm vào liệt kê mọi
-  mode nhóm theo plan/build, mỗi dòng có tên mode và model nó trỏ tới
-  (`provider/model · effort`), `✓` ở mode đang dùng, nhãn `default` ở mode mặc định
-  của cờ.
+- **Chip đầu ô chat** — hiện mode đang dùng; bấm vào popover mở lên phía trên, liệt
+  kê mọi mode nhóm theo plan/build, mỗi dòng có tên mode **kèm id** và model nó trỏ
+  tới (`provider/model · effort`), `✓` ở mode đang dùng, nhãn `default` ở mode mặc
+  định của cờ. Với `chipPlacement: header` chip quay lại thanh tiêu đề; `both`
+  hiện ở cả hai.
 - **Settings → Mode & model** — mỗi cờ một thẻ, mỗi mode một dòng: tên hiển thị,
   provider, model, reasoning effort, `set default`, `✕` xoá. `+ Plan mode` /
   `+ Build mode` thêm mode với id tự sinh (`plan-custom-1`, …). Mọi control ghi qua
@@ -213,9 +230,10 @@ Nửa Host là `index.js`: `cordis.patch.yml` thêm một row idle; plugin đăn
 qua `ctx.commands.register`, nghe `session/event` cho thay đổi `plan/mode` (hoãn
 một microtask, vì Session còn đang publish), dùng `configEditor.edit` cho mọi lần
 ghi config, và chỉ đăng ký các route JSON khi có service `webServer`. Nửa client là
-`client.js`, một module viết tay đăng ký hai slot: nút chọn mode
-(`conversation.session.header.utilities`) và trang settings (`settings.section`,
-order 46, nhãn `Mode & model`).
+`client.js`, một module viết tay đăng ký ba slot: nút chọn trong composer
+(`conversation.input.left`, order -30), nút chọn trên tiêu đề (tuỳ chọn,
+`conversation.session.header.utilities`, order -20) và trang settings
+(`settings.section`, order 46, nhãn `Mode & model`).
 
 `autoPin: true` trong row config là tuỳ chọn: model bạn chọn tay lúc đang ở một
 mode sẽ thành mặc định của mode đó.
@@ -224,8 +242,9 @@ mode sẽ thành mặc định của mode đó.
 
 `engines.dsh`: `>=0.2.2-rc.1 <0.3.0`. Plugin dùng `commands`,
 `sessionProjections`, `agents`, `llm`, `session/event` và hai service tuỳ chọn
-`configEditor`, `webServer`; client bundle dùng hai slot
-`conversation.session.header.utilities` và `settings.section`. Bản DSH minor mới
+`configEditor`, `webServer`; client bundle dùng ba slot
+`conversation.input.left`, `conversation.session.header.utilities` và
+`settings.section`. Bản DSH minor mới
 có thể cần rà lại các surface đó.
 
 ## Phát triển

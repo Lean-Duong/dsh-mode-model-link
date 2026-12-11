@@ -4,7 +4,7 @@
 # the layer of this bundle. It inserts ONE idle Host plugin row, `model-per-mode`,
 # whose plugin registers the `/mode` command and a tiny JSON API. The optional
 # client bundle (declared by `dsh.client` in package.json) reads that API for the
-# mode picker in the session header; without it, `/mode` still does everything.
+# mode picker in the chat composer; without it, `/mode` still does everything.
 #
 # Every mode is `{ plan, provider, model, reasoningEffort? }`:
 #   plan: true  -> the mode belongs to plan mode
@@ -12,8 +12,9 @@
 #
 # The four modes below are an EXAMPLE pair of pairs (the author's provider). Any
 # provider registered in your profile works. Add, remove or rename ids freely —
-# `/mode <id>` accepts exactly the ids declared here. Change them here, or
-# override the row from your own profile patch
+# `/mode <id>` accepts the ids declared here, and also their `label`s (case and
+# `_`/`-`/space insensitive). Change them here, or override the row from your
+# own profile patch
 # (`$DSH_HOME/profiles/<profile>/cordis.patch.yml`):
 #
 #   - id: model-per-mode
@@ -23,6 +24,7 @@
 #         build-fast:  { plan: false, provider: <p>, model: <fast model>, reasoningEffort: low }
 #       defaultPlan: plan-deep     # optional; the first plan mode otherwise
 #       defaultBuild: build-fast   # optional; the first build mode otherwise
+#       chipPlacement: composer    # default; 'header' or 'both' opt into the old header chip
 #
 # A wrong target is reported by `/mode` (it validates the route before switching)
 # and never breaks the rest of DSH. Once mounted, `/mode pin` writes a mode
@@ -60,3 +62,5 @@
             reasoningEffort: low
         defaultPlan: plan-deep
         defaultBuild: build-fast
+        # Where the optional client chip renders: composer (default), header, both.
+        chipPlacement: composer

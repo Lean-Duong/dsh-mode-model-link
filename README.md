@@ -5,7 +5,9 @@
 A DeepSeek Harness **plugin** (shipped as a plugin bundle) that turns "switch into
 plan mode" and "switch to the model that suits it" into one action — for as many
 named modes as you declare. Host plugin first (the `/mode` command), plus an
-optional client part that adds a mode picker to the session header.
+optional client part that adds a mode picker **at the left end of the chat input
+box** (top-right of the composer dock), where it does not fight other plugins for
+the session header.
 
 Listed on [DSH Plugin](https://dsh-plugin.org/). This project authorizes DSH Plugin to list this repository and display its plugin information. Formerly named `dsh-mode-model-link` — the listing entry is being re-keyed, and old links redirect.
 
@@ -29,15 +31,20 @@ mode's default, written into the profile patch and applied live.
 
 There are three surfaces, and all go through the same Host plugin:
 
-1. **The mode chip in the session header** (needs the client bundle). It shows the
-   current mode with a colored dot — blue for plan, green for build — and clicking
-   it opens a popover grouped `plan` / `build`. Each row shows the mode's display
-   name and, underneath, the model it switches to (`provider/model · effort`); the
+1. **The mode chip at the left of the chat input box** (needs the client bundle,
+   default `chipPlacement: composer`). It shows the current mode with a colored
+   dot — blue for plan, green for build — and clicking it opens a popover upward,
+   grouped `plan` / `build`. Each row shows the mode's display name **and its id**
+   and, underneath, the model it switches to (`provider/model · effort`); the
    current mode is marked `✓` and the flag's default carries a `default` badge.
    Click a mode to land in that flag *and* switch to its model in one step. `Esc`
-   or a click outside closes it.
+   or a click outside closes it. If your profile sets `chipPlacement: header`, the
+   chip returns to the session header; `both` shows it in both places.
 2. **`/mode` in the composer.** It also appears under `+` → Commands, so your
-   profile does not need the client bundle for it.
+   profile does not need the client bundle for it. Type `/mode` to see the full
+   list of modes with their ids and models, or `/mode help` for the same list. A
+   display name works too: `/mode Quick plan` selects the mode named *Quick plan*
+   (`_`, `-`, `.` and spaces are treated the same, so `quick_plan` also works).
 3. **Settings → Mode & model** (needs the client bundle). The no-YAML way to edit
    the modes: per mode a display name, provider, model and reasoning effort, plus
    `set default`; `+ Plan mode` / `+ Build mode` to add one with an auto id, `✕` to
@@ -53,7 +60,8 @@ Common moves:
 | Strong planning pass | `/mode plan-deep` |
 | Fast normal work | `/mode build-fast` |
 | Strong normal work | `/mode build-strong` |
-| See what is configured | `/mode list` |
+| See what is configured | `/mode list` (or `/mode help`) |
+| Switch by a friendly name | `/mode Quick plan` |
 | Adopt the model you just picked in the composer | `/mode pin` |
 | Give a mode a friendlier name | `/mode label plan-deep "Deep thinking"` |
 | Rename a mode id | `/mode rename plan-deep brain` |
@@ -74,10 +82,10 @@ Compatibility notes worth knowing:
   on, every manual pick rewrites the profile patch.
 - `/mode pin` and `/mode reset` write through `configEditor` and apply live — no
   restart. Everything else is composed at boot.
-- Another plugin may register widgets in the same header slot. Ours has
-  `id: dsh-model-per-mode`, `order: -20`, so `dsh-claude-style` and
-  `dsh-design-studio` coexist with it; no keybinding is taken (Shift+Tab stays
-  DSH's).
+- The default chip lives in the composer slot, so it no longer shares a band
+  with `dsh-claude-style` / `dsh-design-studio`. If you opt into `header` (or
+  `both`), our header row has `id: dsh-model-per-mode`, `order: -20` and coexists
+  with them. No keybinding is taken (Shift+Tab stays DSH's).
 
 ## Install
 
@@ -131,13 +139,17 @@ patch, `$DSH_HOME/profiles/<profile>/cordis.patch.yml`:
         reasoningEffort: low
     defaultPlan: plan-deep    # optional; the first plan mode otherwise
     defaultBuild: build-fast  # optional; the first build mode otherwise
+    chipPlacement: composer   # composer (default), header, or both
 ```
 
-- **Ids are free** (letters, digits, `.`, `_`, `-`) and are exactly what
-  `/mode <id>` accepts. Declare two plan modes, five build modes, or one of each.
-- **`label`** is optional and display-only: the chip, `/mode list` and every reply
-  show it, while the id stays the key `/mode <id>` and `pin` match on. Set it in
-  YAML, or from chat with `/mode label <id> "Something friendly"` (`/mode label
+- **Ids are free** (letters, digits, `.`, `_`, `-`) and are what `/mode <id>`
+  accepts. Declare two plan modes, five build modes, or one of each.
+- **`label`** is optional: the chip, `/mode list` and every reply show it, and
+  `/mode` also accepts it as a selector — case and `_`/`-`/`.`/space are folded,
+  so a mode labelled `Quick plan` is selected by `/mode Quick plan` or
+  `/mode quick_plan`. The id stays the canonical key (`pin`, `rename` and `label`
+  still take an id, and an ambiguous label is refused). Set it in YAML, or from
+  chat with `/mode label <id> "Something friendly"` (`/mode label
   <id> -` clears it). Ids themselves are renamed in place with
   `/mode rename <id> <new-id>` — the mode moves to the new key, `defaultPlan` /
   `defaultBuild` follow it, everything else stays untouched.
@@ -145,6 +157,9 @@ patch, `$DSH_HOME/profiles/<profile>/cordis.patch.yml`:
 - **`reasoningEffort`** is optional and must be an effort the model declares.
 - **`defaultPlan` / `defaultBuild`** are where the bare `/mode` toggle and a bare
   `/plan` land when they switch flags.
+- **`chipPlacement`** decides where the optional client chip renders: `composer`
+  (default, left end of the chat input box), `header` (the old top-right band) or
+  `both`. No other value is accepted.
 - A wrong route is rejected by `/mode` before anything is written. Prefer no YAML
   at all? Select the model in the composer and run `/mode pin <mode-id>`.
 
@@ -169,8 +184,9 @@ up in one shape instead of two.
 | --- | --- |
 | `/mode` | Toggle plan ↔ build, landing in that flag's default mode |
 | `/mode <mode-id>` | Land in that mode's plan/build flag and switch to its model |
+| `/mode <display name>` | Same, by label — `_`, `-`, `.` and spaces are folded (e.g. `quick_plan`) |
 | `/mode plan` / `/mode build` | Shorthand for the flag's default mode |
-| `/mode list` | Every mode, grouped by flag, with `default` / `current` marked |
+| `/mode list` / `/mode help` | Every mode with its id, model and effort, grouped by flag, `default` / `current` marked |
 | `/mode pin [<mode-id>]` | Make the composer's current model the default of that mode (the current one by default) |
 | `/mode rename <id> <new-id>` | Rename a mode id in the profile patch; the defaults follow it, applied live |
 | `/mode label <id> <text>` | Set that mode's display name (`-` clears it); the id keeps selecting it |
@@ -184,12 +200,14 @@ is why it survives a restart.
 ## The mode picker and Settings page (client bundle)
 
 When the profile composes the client bundle (`dsh.client` in `package.json`), two
-places appear:
+places appear (the picker follows `chipPlacement`, default `composer`):
 
-- **Session header chip** — shows the current mode. The popover lists every mode
-  grouped by plan/build, each row showing the display name plus the model it
-  switches to (`provider/model · effort`), with `✓` on the current mode and a
-  `default` badge on the flag's default.
+- **Composer mode chip** — at the left end of the chat input box. The popover
+  opens upward, lists every mode grouped by plan/build, each row showing the
+  display name **and its id** plus the model it switches to
+  (`provider/model · effort`), with `✓` on the current mode and a `default`
+  badge on the flag's default. With `chipPlacement: header` it moves back to the
+  session header; `both` shows it in both.
 - **Settings → Mode & model** — one card per flag with a row per mode: display
   name, provider, model, reasoning effort, `set default`, and `✕` remove. `+ Plan
   mode` / `+ Build mode` append a mode with an auto id (`plan-custom-1`, …). Every
@@ -221,8 +239,9 @@ registers `/mode` with `ctx.commands.register`, listens on `session/event` for
 `plan/mode` changes (deferred one microtask, because the Session is still
 publishing), uses `configEditor.edit` for every config write, and registers the
 JSON routes only if a `webServer` service exists. The client half is `client.js`, a
-single hand-written module that registers two slots: the header picker
-(`conversation.session.header.utilities`) and the settings page
+single hand-written module that registers three slots: the composer picker
+(`conversation.input.left`, order -30), the opt-in header picker
+(`conversation.session.header.utilities`, order -20) and the settings page
 (`settings.section`, order 46, label `Mode & model`).
 
 `autoPin: true` in the row config is opt-in: a model you pick by hand while
