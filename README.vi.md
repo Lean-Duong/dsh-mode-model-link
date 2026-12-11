@@ -7,9 +7,11 @@ mode đó" thành một thao tác — với bao nhiêu chế độ có tên tu�
 Host đứng một mình (lệnh `/mode`); kèm một client bundle tuỳ chọn thêm nút chọn
 mode ngay trên thanh tiêu đề phiên chat.
 
-Đã được liệt kê trên [DSH Plugin](https://dsh-plugin.org/). This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information. Trước đây tên là `dsh-mode-model-link` — entry đang được đổi key, link cũ tự redirect.
+Đã được liệt kê trên [DSH Plugin](https://dsh-plugin.org/). Dự án cho phép DSH Plugin liệt kê repo này và hiển thị thông tin plugin. Trước đây tên là `dsh-mode-model-link` — entry đang được đổi key, link cũ tự redirect.
 
-![Hai làn plan và build, mỗi làn kèm model và effort riêng: Deep plan dùng deepseek-v4-pro effort high, Fast build dùng deepseek-v4.1-flash effort low, nối bằng /mode](assets/model-per-mode.png)
+![Đổi mode. Model đi theo.](assets/model-per-mode.vi.png)
+
+[English illustration](assets/model-per-mode.png) · [English README](README.md)
 
 ```
 /mode                → đảo plan ↔ build, rơi vào mode mặc định của cờ đó

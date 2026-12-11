@@ -7,9 +7,11 @@ model that suits it" into one action — for as many named modes as you declare.
 Host plugin first (the `/mode` command), plus an optional client bundle that adds a
 mode picker to the session header.
 
-Listed on [DSH Plugin](https://dsh-plugin.org/). This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display its plugin information. Formerly named `dsh-mode-model-link` — the listing entry is being re-keyed, and old links redirect.
+Listed on [DSH Plugin](https://dsh-plugin.org/). This project authorizes DSH Plugin to list this repository and display its plugin information. Formerly named `dsh-mode-model-link` — the listing entry is being re-keyed, and old links redirect.
 
-![Plan and build lanes, each with its own model and reasoning effort — Deep plan uses deepseek-v4-pro at high effort, Fast build uses deepseek-v4.1-flash at low effort, joined by /mode](assets/model-per-mode.png)
+![Switch the mode. The model follows.](assets/model-per-mode.png)
+
+[Ảnh tiếng Việt](assets/model-per-mode.vi.png) · [Tiếng Việt](README.vi.md)
 
 ```
 /mode                → toggle plan ↔ build, landing in that flag's default mode

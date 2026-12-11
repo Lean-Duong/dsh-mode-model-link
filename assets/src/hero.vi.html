@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="dsh-design" content="slides">
+<title>Mỗi mode một model · dsh-model-per-mode</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+  /* Bản tiếng Việt của hero.html: cùng bố cục, token, màu; đổi chữ + font
+     Be Vietnam Pro (tự host trong fonts/) để dấu tiếng Việt hiển thị đúng. */
+  :root {
+    --fs-micro: 13px;
+    --fs-small: 14px;
+    --fs-body: var(--text-md);
+    --fs-model: 20px;
+    --fs-title: 48px;
+    --font-vi: "Be Vietnam Pro", "DM Sans", system-ui, sans-serif;
+    --font-vi-display: "Be Vietnam Pro", Montserrat, system-ui, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { width: 1280px; height: 720px; overflow: hidden; }
+
+  body {
+    background: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-vi);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .frame {
+    position: relative;
+    width: 1280px;
+    height: 720px;
+    padding: var(--space-7) var(--space-9);
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: var(--space-6);
+    overflow: hidden;
+  }
+
+  .frame::before {
+    content: "";
+    position: absolute;
+    inset: -18% -12% auto -12%;
+    height: 78%;
+    background: radial-gradient(60% 100% at 68% 0%, #1c2f4a 0%, #12202f 46%, transparent 78%);
+    filter: blur(6px);
+    pointer-events: none;
+  }
+
+  .frame > * { position: relative; }
+
+  .top { display: flex; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: var(--space-3); }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+  }
+
+  .sep { width: 1px; height: 11px; background: var(--color-line-strong); }
+
+  .ver {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: .08em;
+    color: var(--color-subtle);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-full);
+    padding: 4px 10px;
+  }
+
+  .main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 500px;
+    gap: var(--space-9);
+    align-items: center;
+    padding-bottom: var(--space-2);
+  }
+
+  h1 {
+    font-family: var(--font-vi-display);
+    font-weight: 600;
+    font-size: var(--fs-title);
+    line-height: 1.12;
+    letter-spacing: -.02em;
+  }
+
+  h1 em { font-style: normal; color: var(--color-accent); }
+
+  .lede {
+    margin-top: var(--space-5);
+    max-width: 50ch;
+    font-size: var(--fs-body);
+    line-height: 1.65;
+    color: var(--color-muted);
+  }
+
+  .lede code {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    color: var(--color-text);
+    background: var(--color-surface-3);
+    border-radius: 6px;
+    padding: 2px 6px;
+  }
+
+  .install {
+    margin-top: var(--space-6);
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: var(--fs-small);
+    color: var(--color-subtle);
+  }
+
+  .install .mono { color: var(--color-subtle); }
+
+  .install code {
+    font-family: var(--font-mono);
+    font-size: var(--fs-small);
+    color: var(--color-muted);
+    letter-spacing: -.01em;
+  }
+
+  .pair { display: grid; gap: 0; position: relative; }
+
+  .lane {
+    position: relative;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-xl);
+    padding: 22px var(--space-5);
+    box-shadow: var(--shadow-card);
+    display: grid;
+    gap: 14px;
+  }
+
+  .lane.is-plan {
+    background: linear-gradient(180deg, rgba(103, 153, 254, .10), rgba(103, 153, 254, .02));
+    border-color: rgba(103, 153, 254, .34);
+  }
+
+  .lane-head { display: flex; align-items: baseline; gap: var(--space-3); }
+
+  .chip {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--color-text);
+    border: 1px solid var(--color-line-strong);
+    border-radius: var(--radius-full);
+    padding: 5px 12px;
+    white-space: nowrap;
+  }
+
+  .is-plan .chip {
+    color: #0a0a0a;
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+  }
+
+  .note { font-size: var(--fs-small); color: var(--color-subtle); }
+
+  .model-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+
+  .model {
+    font-family: var(--font-mono);
+    font-size: var(--fs-model);
+    letter-spacing: -.01em;
+    color: var(--color-text);
+    white-space: nowrap;
+  }
+
+  .effort {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    color: var(--color-subtle);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    white-space: nowrap;
+  }
+
+  .is-plan .effort { color: var(--color-accent); border-color: rgba(103, 153, 254, .45); }
+
+  .bridge {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding-left: 26px;
+    height: 46px;
+    color: var(--color-subtle);
+  }
+
+  .bridge .arrows { font-size: var(--fs-body); line-height: 1; color: var(--color-accent); letter-spacing: -.08em; }
+
+  .bridge .cmd {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: .04em;
+    color: var(--color-accent);
+    background: rgba(103, 153, 254, .12);
+    border: 1px solid rgba(103, 153, 254, .32);
+    border-radius: var(--radius-full);
+    padding: 4px 10px;
+  }
+
+  .bridge .say { font-size: var(--fs-small); }
+
+  .facts {
+    display: flex;
+    align-items: center;
+    gap: var(--space-7);
+    border-top: 1px solid var(--color-line);
+    padding-top: var(--space-4);
+    font-size: var(--fs-small);
+    color: var(--color-muted);
+  }
+
+  .facts b {
+    font-family: var(--font-mono);
+    font-weight: 400;
+    font-size: var(--fs-micro);
+    color: var(--color-text);
+    margin-right: 6px;
+  }
+
+  .facts .grow { flex: 1; }
+
+  .sig {
+    font-family: var(--font-vi-display);
+    font-size: var(--fs-micro);
+    font-weight: 600;
+    letter-spacing: .12em;
+    color: var(--color-subtle);
+  }
+</style>
+</head>
+<body>
+  <main class="frame">
+
+    <header class="top">
+      <div class="brand">
+        <span class="mono">DeepSeek&nbsp;Harness</span>
+        <span class="sep"></span>
+        <span class="mono" style="color: var(--color-subtle)">Bundle</span>
+      </div>
+      <span class="ver">v1.1.0 · TIẾNG VIỆT</span>
+    </header>
+
+    <div class="main">
+      <div>
+        <h1>Đổi <em>mode</em>.<br>Model đi theo.</h1>
+        <p class="lede">
+          Vào plan mode không cần thêm một thao tác. <code>/mode</code> đổi mode
+          <em>và</em> model đi kèm trong một bước — từ ô nhập lệnh, nút Plan, lệnh
+          <code>/plan</code>, hoặc nút chọn mode trên thanh tiêu đề. Đổi tên mode và
+          model ngay trong Settings → Mode &amp; model. Không sửa YAML, không phím tắt.
+        </p>
+        <p class="install">
+          <span class="mono">cài đặt</span>
+          <code>dsh plugin add git+…/model-per-mode#v1.1.0</code>
+        </p>
+      </div>
+
+      <div class="pair">
+        <article class="lane is-plan">
+          <div class="lane-head">
+            <span class="chip">plan</span>
+            <span class="note">Deep plan · mặc định</span>
+          </div>
+          <div class="model-row">
+            <span class="model">opencode-go/deepseek-v4-pro</span>
+            <span class="effort">high</span>
+          </div>
+        </article>
+
+        <div class="bridge">
+          <span class="arrows">↕</span>
+          <span class="cmd">/mode</span>
+          <span class="say">một thao tác, cả hai nửa</span>
+        </div>
+
+        <article class="lane">
+          <div class="lane-head">
+            <span class="chip">build</span>
+            <span class="note">Fast build · mặc định</span>
+          </div>
+          <div class="model-row">
+            <span class="model">opencode-go/deepseek-v4.1-flash</span>
+            <span class="effort">low</span>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <footer class="facts">
+      <span><b>/mode pin</b>đổi model ngay, không restart</span>
+      <span><b>nhiều mode</b>plan + build, tuỳ số lượng</span>
+      <span><b>web native</b>nút header + trang Settings</span>
+      <span class="grow"></span>
+      <span class="sig">dsh-model-per-mode</span>
+    </footer>
+
+  </main>
+</body>
+</html>
