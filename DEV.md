@@ -1,22 +1,17 @@
-# Safe plugin dev in 4 commands
+# Safe plugin dev — moved to dsh-devrig
 
-Test on a **separate instance of the same DSH version** — never restart the live
-gateway from a session it serves. `dev/staging.ps1` makes an isolated copy of the
-live profile under `D:\dsh-stage` (own `DSH_HOME`, profile, port 3212); `D:\dsh`
-and ports 3081/3090/8080 are never touched.
+Dev/test now lives in a **separate bundle**, not in this repo:
+
+`E:\GitHub\configs\dsh\bundles\dsh-devrig` → skill `/devrig` (`README.md`, `skills/devrig/SKILL.md`).
+
+It boots an isolated instance of the **same installed DSH version** (separate `DSH_HOME`, profile, port) and prints a token URL you can open and keep using — never restarting or modifying the live GUI.
 
 ```powershell
-# from the repo root
-.\dev\staging.ps1 prepare    # mirror live profile + link this plugin
-.\dev\staging.ps1 up         # boot copy on 127.0.0.1:3212 (desktop DSH 0.2.2-rc.1)
-.\dev\staging.ps1 smoke      # browser checks: 200, client.js, chip, 0 pageerror
-.\dev\staging.ps1 down       # stop only this cell
+$p = 'E:\GitHub\plugins\dsh-model-per-mode'
+& 'E:\GitHub\configs\dsh\bundles\dsh-devrig\lib\staging.ps1' prepare -Project $p
+& 'E:\GitHub\configs\dsh\bundles\dsh-devrig\lib\staging.ps1' up      -Project $p -Open
+& 'E:\GitHub\configs\dsh\bundles\dsh-devrig\lib\staging.ps1' smoke   -Project $p
+& 'E:\GitHub\configs\dsh\bundles\dsh-devrig\lib\staging.ps1' down    -Project $p
 ```
 
-`npm test` first for fast unit checks. Logs/token: `D:\dsh-stage\logs\live-copy-*`.
-To check the fresh-user path: `... -Variant published` (installs the pinned
-published commit; its old header-only picker has no composer chip — expected).
-Re-run `prepare` whenever the live profile's bundle list changes. For details see
-[COMPATIBILITY.md](COMPATIBILITY.md); for promoting, copy the tested package into
-the live profile and restart the gateway **from outside this session**, then
-refresh the GUI and check the chip.
+The dev link variant shows the composer chip; `-Variant published` checks the pinned published install (header-only picker — no composer chip is expected). Run `npm test` for unit checks before staging. To promote, copy the tested package into the live profile and restart the gateway **from outside a session it serves**. See [COMPATIBILITY.md](COMPATIBILITY.md) for measured results.
