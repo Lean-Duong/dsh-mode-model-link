@@ -27,11 +27,11 @@
       "versions": [
         {
           "version": "1.1.0",
-          "publishTimestamp": 1797006043,
+          "publishTimestamp": 1797006077,
           "source": {
             "type": "git",
             "url": "https://github.com/Lean-Duong/dsh-model-per-mode",
-            "commit": "f4e89f98de35a78a31da946f7dab80103d94a100"
+            "commit": "b027ee74ceab29af36695a0a12ccbf8e473ec212"
           },
           "engines": {
             "dsh": ">=0.2.2-rc.1 <0.3.0"
